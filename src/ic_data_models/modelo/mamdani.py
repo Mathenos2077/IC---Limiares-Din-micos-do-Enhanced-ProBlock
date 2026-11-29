@@ -111,7 +111,7 @@ class SistemaMamdani:
             U2 = np.union1d(U, np.concatenate(novos))
             agregado = np.zeros_like(U2)
             for k in range(len(c)):
-                np.maximum(agregado, np.minimum(c[k], np.interp(U2, U, mfz[k], left=0.0, right=0.0)), agregado)
+                np.maximum(agregado, np.minimum(c[k], np.interp(U2, U, mfz[k], left=0.0, right=0.0)), out=agregado)
             saida[s] = centroide_trapezios(U2, agregado)
         return saida
 

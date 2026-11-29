@@ -14,3 +14,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+filterwarnings = [
+    # Aviso interno do scikit-fuzzy 0.5.0 com numpy >= 2.4 (usado só como referência nos testes)
+    "ignore:Passing more than 2 positional arguments:DeprecationWarning:skfuzzy",
+]
