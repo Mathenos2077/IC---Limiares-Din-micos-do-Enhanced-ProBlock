@@ -1,0 +1,7 @@
+cenario,teste,descricao,votos_mais2,subjectScore_mais2,votos_menos2,subjectScore_menos2,cdf_apresentacao,conclusao_apresentacao
+1001,1,Vários votos de baixo subjectScore vs. um voto de alto subjectScore,4,1,1,5,0.93,Conteúdo Notoriamente Verídico para todos os modelos
+1002,2,Maioria de baixo subjectScore vs. dois votos de alto subjectScore,3,1,2,5,0.63,Inconclusivo para todos os modelos
+1003,3,Maioria de alto subjectScore vs. dois votos de baixo subjectScore,2,1,3,5,0.26,Inconclusivo apenas no v3; Conteúdo Sugestivamente Inverídico nos demais
+1004,4,Todos com o mesmo subjectScore (empate),3,5,3,5,0.5,Inconclusivo para todos os modelos
+1005,5,"Empate, subjectScore distintos",3,1,3,5,0.43,Inconclusivo para todos os modelos
+1006,6,"Empate, subjectScore distintos com pouca diferença",3,1,3,2,0.48,Inconclusivo para todos os modelos

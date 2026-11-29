@@ -1,0 +1,55 @@
+{
+  "simulacao": "e1",
+  "seed": "não usa números aleatórios",
+  "parametros": {
+    "cenarios": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006
+    ],
+    "valores_N": [
+      1.0,
+      1.25,
+      1.5,
+      2.0,
+      2.5,
+      3.0
+    ],
+    "fixos": {
+      "fixo_04_06": 0.8,
+      "fixo_03_07": 0.6,
+      "fixo_0225_0775": 0.45,
+      "fixo_02_08": 0.4,
+      "fixo_01_09": 0.2
+    },
+    "grade_N": [
+      1.0,
+      3.0,
+      0.025
+    ],
+    "fonte": "dados_entrada/e1_checadores.csv (banco antigo)"
+  },
+  "modelo": {
+    "METODO_CENTROIDE": "skfuzzy",
+    "N_PONTOS_UNIVERSO": 101,
+    "NORMALIZAR_COSCOREAV": true,
+    "NORMALIZAR_LIMIARSCORE": true,
+    "COSCORE_INICIAL": 0.5
+  },
+  "resumo": {
+    "conclusoes_diferem_padrao_vs_legado": 0,
+    "comparacao_banco_confere_legado": "108/108",
+    "comparacao_banco_max_dif_limiarScore": 4.897715217133669e-05
+  },
+  "ambiente": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "scikit-fuzzy": "0.5.0",
+    "matplotlib": "3.11.1"
+  }
+}
