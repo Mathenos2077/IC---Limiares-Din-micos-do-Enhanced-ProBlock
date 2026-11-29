@@ -1,0 +1,171 @@
+{
+  "simulacao": "s1",
+  "seed": {
+    "por_perfil": {
+      "competente": {
+        "SEED_BASE": 20261129,
+        "spawn_key": [
+          1,
+          0
+        ]
+      },
+      "incompetente_confiante": {
+        "SEED_BASE": 20261129,
+        "spawn_key": [
+          1,
+          1
+        ]
+      },
+      "cauteloso": {
+        "SEED_BASE": 20261129,
+        "spawn_key": [
+          1,
+          2
+        ]
+      },
+      "aleatorio": {
+        "SEED_BASE": 20261129,
+        "spawn_key": [
+          1,
+          3
+        ]
+      },
+      "piora": {
+        "SEED_BASE": 20261129,
+        "spawn_key": [
+          1,
+          4
+        ]
+      },
+      "melhora": {
+        "SEED_BASE": 20261129,
+        "spawn_key": [
+          1,
+          5
+        ]
+      }
+    }
+  },
+  "parametros": {
+    "n_avaliacoes": 200,
+    "n_repeticoes": 500,
+    "valores_h": [
+      5,
+      10,
+      20,
+      50
+    ],
+    "n_grade_mapa": 101,
+    "perfis_base": {
+      "competente": {
+        "accuracyLevel": [
+          0.02,
+          0.03,
+          0.05,
+          0.2,
+          0.7
+        ],
+        "confidenceScore": [
+          0.05,
+          0.25,
+          0.7
+        ]
+      },
+      "incompetente_confiante": {
+        "accuracyLevel": [
+          0.4,
+          0.3,
+          0.15,
+          0.1,
+          0.05
+        ],
+        "confidenceScore": [
+          0.05,
+          0.25,
+          0.7
+        ]
+      },
+      "cauteloso": {
+        "accuracyLevel": [
+          0.02,
+          0.03,
+          0.05,
+          0.2,
+          0.7
+        ],
+        "confidenceScore": [
+          0.7,
+          0.25,
+          0.05
+        ]
+      },
+      "aleatorio": {
+        "accuracyLevel": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ],
+        "confidenceScore": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      }
+    },
+    "perfis_mudanca": {
+      "piora": [
+        "competente",
+        "incompetente_confiante",
+        100
+      ],
+      "melhora": [
+        "incompetente_confiante",
+        "competente",
+        100
+      ]
+    },
+    "valores_accuracyLevel": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "valores_confidenceScore": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "janela_estacionaria": 50,
+    "percentis": [
+      5,
+      25,
+      50,
+      75,
+      95
+    ]
+  },
+  "modelo": {
+    "METODO_CENTROIDE": "skfuzzy",
+    "N_PONTOS_UNIVERSO": 101,
+    "NORMALIZAR_COSCOREAV": true,
+    "NORMALIZAR_LIMIARSCORE": true,
+    "COSCORE_INICIAL": 0.5
+  },
+  "resumo": {
+    "coScoreAv_normalizado_min_grade": 0.0,
+    "coScoreAv_normalizado_max_grade": 1.0,
+    "coScoreAv_bruto_min_grade": 0.11945356053421552,
+    "coScoreAv_bruto_max_grade": 0.8805464394657841
+  },
+  "ambiente": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "scikit-fuzzy": "0.5.0",
+    "matplotlib": "3.11.1"
+  }
+}

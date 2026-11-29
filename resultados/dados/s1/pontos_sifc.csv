@@ -1,0 +1,16 @@
+regra,accuracyLevel,confidenceScore,conjunto_accuracyLevel,conjunto_confidenceScore,conjunto_coScoreAv,coScoreAv_bruto,coScoreAv_normalizado
+1,0,0,Erro Gravíssimo,Não Confiante,Incoerente,0.252693260976,0.17506365403
+2,0,0.5,Erro Gravíssimo,Confiante,Muito Incoerente,0.119453560534,0
+3,0,1,Erro Gravíssimo,Altamente Confiante,Muito Incoerente,0.119453560534,0
+4,0.25,0,Erro Grave,Não Confiante,Incoerente,0.27573299739,0.205335565714
+5,0.25,0.5,Erro Grave,Confiante,Incoerente,0.27573299739,0.205335565714
+6,0.25,1,Erro Grave,Altamente Confiante,Muito Incoerente,0.171280194622,0.0680950190479
+7,0.5,0,Erro Razoável,Não Confiante,Neutro,0.5,0.5
+8,0.5,0.5,Erro Razoável,Confiante,Neutro,0.5,0.5
+9,0.5,1,Erro Razoável,Altamente Confiante,Incoerente,0.303434866998,0.241733054607
+10,0.75,0,Acerto Razoável,Não Confiante,Coerente,0.72426700261,0.794664434286
+11,0.75,0.5,Acerto Razoável,Confiante,Coerente,0.696565133002,0.758266945393
+12,0.75,1,Acerto Razoável,Altamente Confiante,Coerente,0.696565133002,0.758266945393
+13,1,0,Acerto Completo,Não Confiante,Coerente,0.747306739024,0.82493634597
+14,1,0.5,Acerto Completo,Confiante,Muito Coerente,0.880546439466,1
+15,1,1,Acerto Completo,Altamente Confiante,Muito Coerente,0.880546439466,1
