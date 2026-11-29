@@ -40,3 +40,11 @@ wheels/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Testes e caches de ferramentas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Saídas temporárias dos testes de reprodutibilidade
+resultados/_tmp*/
