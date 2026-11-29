@@ -1,5 +1,5 @@
 """
-Figuras das funções de pertinência (fp_*) e dos limiares dinâmicos.
+Figuras das funções de pertinência (fp_*), dos limiares dinâmicos e da função de conclusão.
 
 São definições do modelo (não dependem de dados simulados).
 """
@@ -80,10 +80,65 @@ def fig_limiares_dinamicos(dir_saida=None):
     return estilo.salvar(fig, "limiares_dinamicos", dir_saida)
 
 
+def fig_funcao_conclusao(dir_saida=None, ls=0.6):
+    """
+    Função de conclusão C(CDF, limiarScore) como função degrau do CDF, para um
+    limiarScore ilustrativo (só posiciona os limiares no eixo). Bolinhas cheias =
+    fronteira incluída; vazias = excluída (fronteiras da especificação).
+    """
+    L = {k: float(v) for k, v in limiares.calcular_limiares(ls, legado=False).items()}
+    # (início, fim, conclusão, início fechado?, fim fechado?)
+    intervalos = [
+        (0.0, L["limDownEx"], -2, True, False),
+        (L["limDownEx"], L["limDown"], -1, True, False),
+        (L["limDown"], L["limUp"], 0, True, True),
+        (L["limUp"], L["limUpEx"], 1, False, True),
+        (L["limUpEx"], 1.0, 2, False, True),
+    ]
+    # Paleta das conclusões; o cinza do inconclusivo é escurecido para ser visível como linha
+    cores = {**estilo.CORES_CONCLUSAO, 0: "#8c8c8c"}
+
+    fig, ax = plt.subplots(figsize=(estilo.LARGURA, 3.6))
+    for x in L.values():
+        ax.axvline(x, color=estilo.EIXO, linestyle="--", linewidth=0.8, zorder=0)
+    for ini, fim, c, ini_f, fim_f in intervalos:
+        cor = cores[c]
+        ax.hlines(c, ini, fim, colors=cor, linewidth=2.5, zorder=2)
+        for x, fechado in ((ini, ini_f), (fim, fim_f)):
+            ax.plot(x, c, "o", markersize=6, zorder=3, color=cor, mew=1.5,
+                    markerfacecolor=cor if fechado else "#ffffff", clip_on=False)
+
+    # Larguras dos intervalos, acima do gráfico
+    y_seta = 2.75
+    quarto = r"$\frac{\mathrm{limiarScore}}{4}$"
+    larguras = [(0.0, L["limDownEx"], quarto), (L["limDownEx"], L["limDown"], quarto),
+                (L["limDown"], L["limUp"], r"$1 - \mathrm{limiarScore}$"),
+                (L["limUp"], L["limUpEx"], quarto), (L["limUpEx"], 1.0, quarto)]
+    for ini, fim, texto in larguras:
+        ax.annotate("", xy=(ini, y_seta), xytext=(fim, y_seta),
+                    arrowprops={"arrowstyle": "<->", "color": estilo.TINTA_2, "lw": 0.9})
+        ax.text((ini + fim) / 2, y_seta + 0.15, texto, ha="center", va="bottom",
+                fontsize=estilo.FONTE - 1, color=estilo.TINTA)
+
+    ax.set_xlim(-0.02, 1.02)
+    ax.set_ylim(-2.6, 3.5)
+    ax.set_xticks([0, L["limDownEx"], L["limDown"], 0.5, L["limUp"], L["limUpEx"], 1])
+    ax.set_xticklabels(["0", "limDownEx", "limDown", "0,5", "limUp", "limUpEx", "1"],
+                       fontsize=estilo.FONTE - 2)
+    ax.set_yticks(list(limiares.ROTULOS_CURTOS))
+    ax.set_yticklabels([f"{estilo.num(c)}  {limiares.ROTULOS_CURTOS[c]}" for c in limiares.ROTULOS_CURTOS])
+    ax.set_xlabel("CDF")
+    ax.set_ylabel("C(CDF, limiarScore)")
+    ax.spines["left"].set_bounds(-2, 2)
+    ax.grid(axis="x", visible=False)
+    return estilo.salvar(fig, "funcao_conclusao", dir_saida)
+
+
 def gerar(dir_dados=None, dir_saida=None):
     estilo.aplicar()
     arquivos = [fig_pertinencia(v, dir_saida) for v in ARQUIVOS]
     arquivos.append(fig_limiares_dinamicos(dir_saida))
+    arquivos.append(fig_funcao_conclusao(dir_saida))
     return arquivos
 
 

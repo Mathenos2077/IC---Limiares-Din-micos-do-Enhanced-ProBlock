@@ -34,7 +34,7 @@ def test_rodar_tudo_duas_vezes_identico(tmp_path):
     # todas as figuras foram geradas em PNG e PDF
     figs = {p.stem for p in (a / "figuras").glob("*.png")}
     assert figs == {p.stem for p in (a / "figuras").glob("*.pdf")}
-    assert len(figs) == 22
+    assert len(figs) == 23
 
 
 def test_geradores_independentes():
