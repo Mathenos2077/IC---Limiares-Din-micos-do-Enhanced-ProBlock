@@ -36,7 +36,8 @@ MODO_INTERATIVO = False
 #   - correctVote (opcional): Total de acertos históricos (se omisso, calculado por accScore)
 #
 AVALIADORES_MANUAIS = [
-   {
+    # 2 avaliadores com pontuações máximas (newsVote = 2)
+    {
         "yrsScore": 3,
         "orgScore": 5,
         "freqScore": 2.0,
@@ -46,7 +47,7 @@ AVALIADORES_MANUAIS = [
         "confidenceScore": 1.1,
         "coScoreMedio": 1.0
     },
-   {
+    {
         "yrsScore": 3,
         "orgScore": 5,
         "freqScore": 2.0,
@@ -56,45 +57,36 @@ AVALIADORES_MANUAIS = [
         "confidenceScore": 1.1,
         "coScoreMedio": 1.0
     },
-       {
-        "yrsScore": 3,
-        "orgScore": 5,
-        "freqScore": 2.0,
-        "accScore": 8.0,
+    # 4 avaliadores com pontuações mais baixas (newsVote = -2)
+    {
+        "yrsScore": 1,
+        "orgScore": 1,
+        "freqScore": 0.5,
+        "accScore": 2.0,
         "subjectScore": 1.0,
         "newsVote": -2,
-        "confidenceScore": 1.1,
-        "coScoreMedio": 1.0
+        "confidenceScore": 0.9,
+        "coScoreMedio": 0.2
     },
-       {
-        "yrsScore": 3,
-        "orgScore": 5,
-        "freqScore": 2.0,
-        "accScore": 8.0,
+    {
+        "yrsScore": 1,
+        "orgScore": 1,
+        "freqScore": 0.5,
+        "accScore": 2.0,
         "subjectScore": 1.0,
         "newsVote": -2,
-        "confidenceScore": 1.1,
-        "coScoreMedio": 1.0
+        "confidenceScore": 0.9,
+        "coScoreMedio": 0.2
     },
-       {
-        "yrsScore": 3,
-        "orgScore": 5,
-        "freqScore": 2.0,
-        "accScore": 8.0,
+    {
+        "yrsScore": 1,
+        "orgScore": 1,
+        "freqScore": 0.5,
+        "accScore": 2.0,
         "subjectScore": 1.0,
         "newsVote": -2,
-        "confidenceScore": 1.1,
-        "coScoreMedio": 1.0
-    },
-   {
-        "yrsScore": 3,
-        "orgScore": 5,
-        "freqScore": 2.0,
-        "accScore": 8.0,
-        "subjectScore": 1.0,
-        "newsVote": -2,
-        "confidenceScore": 1.1,
-        "coScoreMedio": 1.0
+        "confidenceScore": 0.9,
+        "coScoreMedio": 0.2
     }
 ]
 

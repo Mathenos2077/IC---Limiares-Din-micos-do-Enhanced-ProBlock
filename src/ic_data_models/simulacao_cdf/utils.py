@@ -254,3 +254,8 @@ def getSubjectScore(subjectScoreArray):
     subjectScoreTotal = (subjectScoreTotal - 1) / 4
 
     return subjectScoreTotal
+
+
+if __name__ == "__main__":
+    weightedVoteArray = [-26, 68, 24, 32, -40]
+    print(getCDF(weightedVoteArray))

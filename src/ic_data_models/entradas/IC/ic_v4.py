@@ -88,6 +88,7 @@ def plot_ic_sensibilidade(newsVoteArray, subjectScoreArray, pares_limites=None, 
 
 
 if __name__ == "__main__":
+    '''
     # Cenário de teste
     cenario_votos = np.array([2, 2, -2, -2, -2, -2])
     cenario_scores = np.array([5, 5, 1, 1, 1, 1])
@@ -103,3 +104,14 @@ if __name__ == "__main__":
     
     print("Gerando gráfico de sensibilidade...")
     plot_ic_sensibilidade(cenario_votos, cenario_scores, pares_limites=pares_a_b, square=True)
+    '''
+
+    votos = np.array([-2, 2, 2, 2, -2])
+    scores = np.array([5, 3, 2, 2, 1])
+    ps = 0.5
+    a = 1 - ps
+    b = 1 + ps
+    ic = getIC_v4(votos, scores, a, b, True)
+
+    print("IC: ", ic)
+    
