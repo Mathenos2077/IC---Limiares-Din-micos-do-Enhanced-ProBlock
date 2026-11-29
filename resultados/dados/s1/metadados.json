@@ -2,21 +2,21 @@
   "simulacao": "s1",
   "seed": {
     "por_perfil": {
-      "competente": {
+      "preciso_confiante": {
         "SEED_BASE": 20261129,
         "spawn_key": [
           1,
           0
         ]
       },
-      "incompetente_confiante": {
+      "impreciso_confiante": {
         "SEED_BASE": 20261129,
         "spawn_key": [
           1,
           1
         ]
       },
-      "cauteloso": {
+      "preciso_inseguro": {
         "SEED_BASE": 20261129,
         "spawn_key": [
           1,
@@ -57,7 +57,7 @@
     ],
     "n_grade_mapa": 101,
     "perfis_base": {
-      "competente": {
+      "preciso_confiante": {
         "accuracyLevel": [
           0.02,
           0.03,
@@ -71,7 +71,7 @@
           0.7
         ]
       },
-      "incompetente_confiante": {
+      "impreciso_confiante": {
         "accuracyLevel": [
           0.4,
           0.3,
@@ -85,7 +85,7 @@
           0.7
         ]
       },
-      "cauteloso": {
+      "preciso_inseguro": {
         "accuracyLevel": [
           0.02,
           0.03,
@@ -116,13 +116,13 @@
     },
     "perfis_mudanca": {
       "piora": [
-        "competente",
-        "incompetente_confiante",
+        "preciso_confiante",
+        "impreciso_confiante",
         100
       ],
       "melhora": [
-        "incompetente_confiante",
-        "competente",
+        "impreciso_confiante",
+        "preciso_confiante",
         100
       ]
     },

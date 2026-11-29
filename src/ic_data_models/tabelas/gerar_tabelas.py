@@ -14,10 +14,7 @@ from ic_data_models.tabelas._latex import escapar, inteiro, num, salvar, tabular
 SIGLAS = {-2: "NI", -1: "SI", 0: "I", 1: "SV", 2: "NV"}
 NOTA_SIGLAS = ("Siglas: NI = notoriamente inverídico; SI = sugestivamente inverídico; I = inconclusivo; "
                "SV = sugestivamente verídico; NV = notoriamente verídico.")
-NOMES_PERFIS = {
-    "competente": "Competente", "incompetente_confiante": "Incompetente confiante", "cauteloso": "Cauteloso",
-    "aleatorio": "Aleatório", "piora": "Piora", "melhora": "Melhora",
-}
+NOMES_PERFIS = config.S1_NOMES_PERFIS
 
 
 def _rot(m):

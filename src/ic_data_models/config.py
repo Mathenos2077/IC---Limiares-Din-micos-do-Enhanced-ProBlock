@@ -128,18 +128,18 @@ S1_VALORES_ACCURACY = (0.0, 0.25, 0.5, 0.75, 1.0)
 S1_VALORES_CONFIDENCE = (0.0, 0.5, 1.0)
 
 S1_PERFIS_BASE = {
-    # Acerta muito (70% acerto completo, 20% acerto razoável), confiança alta.
-    "competente": {
+    # Preciso e confiante: acerta muito (70% acerto completo, 20% acerto razoável), confiança alta.
+    "preciso_confiante": {
         "accuracyLevel": (0.02, 0.03, 0.05, 0.20, 0.70),
         "confidenceScore": (0.05, 0.25, 0.70),
     },
-    # Erra muito (40% erro gravíssimo, 30% erro grave), confiança alta.
-    "incompetente_confiante": {
+    # Impreciso e confiante: erra muito (40% erro gravíssimo, 30% erro grave), confiança alta.
+    "impreciso_confiante": {
         "accuracyLevel": (0.40, 0.30, 0.15, 0.10, 0.05),
         "confidenceScore": (0.05, 0.25, 0.70),
     },
-    # Acerta como o competente, mas com confiança baixa.
-    "cauteloso": {
+    # Preciso e inseguro: acerta como o preciso e confiante, mas com confiança baixa.
+    "preciso_inseguro": {
         "accuracyLevel": (0.02, 0.03, 0.05, 0.20, 0.70),
         "confidenceScore": (0.70, 0.25, 0.05),
     },
@@ -151,10 +151,19 @@ S1_PERFIS_BASE = {
 }
 # Perfis com mudança: (perfil antes, perfil depois, avaliação da mudança).
 S1_PERFIS_MUDANCA = {
-    "piora": ("competente", "incompetente_confiante", 100),
-    "melhora": ("incompetente_confiante", "competente", 100),
+    "piora": ("preciso_confiante", "impreciso_confiante", 100),
+    "melhora": ("impreciso_confiante", "preciso_confiante", 100),
 }
-S1_ORDEM_PERFIS = ("competente", "incompetente_confiante", "cauteloso", "aleatorio", "piora", "melhora")
+S1_ORDEM_PERFIS = ("preciso_confiante", "impreciso_confiante", "preciso_inseguro", "aleatorio", "piora", "melhora")
+# Nomes de exibição (figuras e tabelas)
+S1_NOMES_PERFIS = {
+    "preciso_confiante": "Preciso e confiante",
+    "impreciso_confiante": "Impreciso e confiante",
+    "preciso_inseguro": "Preciso e inseguro",
+    "aleatorio": "Aleatório",
+    "piora": "Piora",
+    "melhora": "Melhora",
+}
 S1_N_AVALIACOES = 200
 S1_N_REPETICOES = 500
 S1_JANELA_ESTACIONARIA = 50   # últimas avaliações usadas para o valor estacionário

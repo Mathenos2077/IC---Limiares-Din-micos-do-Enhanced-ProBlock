@@ -6,10 +6,12 @@ from ic_data_models import config
 from ic_data_models.figuras import estilo
 from ic_data_models.simulacoes._io import ler_csv
 
-NOMES_PERFIS = {
-    "competente": "Competente", "incompetente_confiante": "Incompetente\nconfiante", "cauteloso": "Cauteloso",
-    "aleatorio": "Aleatório", "piora": "Piora", "melhora": "Melhora",
-}
+NOMES_PERFIS = config.S1_NOMES_PERFIS
+
+
+def _titulo_painel(letra, perfil):
+    """'(a) Preciso e confiante' → '(a) Preciso\\ne confiante' (evita sobreposição entre painéis)."""
+    return f"({letra}) {NOMES_PERFIS[perfil]}".replace(" e ", "\ne ", 1)
 
 
 def fig_sifc_superficie(dir_dados=None, dir_saida=None):
@@ -60,7 +62,7 @@ def fig_trajetorias(dir_dados=None, dir_saida=None, h=None):
         ax.fill_between(d["avaliacao"], d["p5"], d["p95"], color=cor, alpha=0.22, linewidth=0, label="Faixa 5–95%")
         ax.plot(d["avaliacao"], d["media"], color=cor, linewidth=1.8, label="Média")
         _referencias(ax, perfil)
-        ax.set_title(f"({letra}) {NOMES_PERFIS[perfil]}", loc="left", fontsize=estilo.FONTE - 1,
+        ax.set_title(_titulo_painel(letra, perfil), loc="left", fontsize=estilo.FONTE - 1,
                      color=estilo.TINTA, pad=4)
         ax.set_ylim(0, 1)
         ax.set_xlim(0, d["avaliacao"].max())
@@ -85,7 +87,7 @@ def fig_efeito_h(dir_dados=None, dir_saida=None):
             d = tr[(tr["perfil"] == perfil) & (tr["h"] == h)]
             ax.plot(d["avaliacao"], d["media"], color=c, linewidth=1.8, label=f"h = {h}")
         _referencias(ax, perfil)
-        ax.set_title(f"({letra}) {NOMES_PERFIS[perfil]}", loc="left", fontsize=estilo.FONTE - 1,
+        ax.set_title(_titulo_painel(letra, perfil), loc="left", fontsize=estilo.FONTE - 1,
                      color=estilo.TINTA, pad=4)
         ax.set_xlabel("Avaliações")
         ax.set_ylim(0, 1)
