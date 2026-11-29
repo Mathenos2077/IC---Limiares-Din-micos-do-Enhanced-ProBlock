@@ -60,10 +60,10 @@ Fonte: `resultados/dados/e2/padrao_vs_legado.csv`.
 
 | # | Item | Observação |
 |---|---|---|
-| 4.1 | Numeração das simulações | A especificação chama de "simulações 1, 6 e 9" os vetores [−96, −44, −66, −42, −10], [−26, 68, 24, 32, −40] e [26, −28, −52, −11, 0], nessa ordem. Mas a planilha em `pictures/simulacao_comparacao_modelos/sim_Enhanced_1.PNG` rotula [−26, 68, 24, 32, −40] como "Iteração Nº 9". **Conferir a numeração.** |
+| 4.1 | Numeração das simulações | A especificação listava os vetores na ordem 1, 9, 6. Numeração correta (relatório e planilha do Enhanced, `sim_Enhanced_1.PNG`): nº 1 = [−96, −44, −66, −42, −10] (CDF 0,0021); nº 6 = [26, −28, −52, −11, 0] (CDF 0,2156); nº 9 = [−26, 68, 24, 32, −40] (CDF 0,6836). Corrigido no E3. |
 | 4.2 | CDF antigo | As capturas `sim6_enhanced.PNG`, `sim7_enhanced.PNG` e `sim8_enhanced.PNG` mostram CDF = 0,6635 para [−26, 68, 24, 32, −40]; o `getCDF` atual dá 0,6836 (que bate com a especificação e com o 0,68 da planilha do Enhanced). Indica que o cálculo do CDF mudou em algum momento; não foi investigado (fora do escopo). |
 | 4.3 | Fronteiras do Enhanced | A dissertação do Enhanced define os limiares com desigualdades não estritas (CDF ≤ 0,10 ou CDF ≥ 0,90); a regra de 3 rótulos usada no E3 segue a especificação (CDF < ls/2 é inverídico). Para os 3 CDFs verificados não há empate, então o resultado é o mesmo. |
-| 4.4 | "Fora de todos os limiares" | Na planilha do Enhanced, [−26, 68, 24, 32, −40] (CDF 0,68) está "fora de todos os limiares" (1 a 3). No E3 ela só é conclusiva no Limiar 0 (criado depois), o que é consistente. |
+| 4.4 | "Fora de todos os limiares" | Na planilha do Enhanced, a simulação nº 9, [−26, 68, 24, 32, −40] (CDF 0,68), está "fora de todos os limiares" (1 a 3). No E3 ela só é conclusiva no Limiar 0 (criado depois), o que é consistente. |
 
 ## 5. Simulação aleatória (E2)
 

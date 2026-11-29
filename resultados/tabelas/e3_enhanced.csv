@@ -1,4 +1,4 @@
 simulacao;weightedVotes;cdf;cdf_referencia;conclusao_Limiar_0;rotulo_Limiar_0;conclusao_Limiar_1;rotulo_Limiar_1;conclusao_Limiar_2;rotulo_Limiar_2;conclusao_Limiar_3;rotulo_Limiar_3;limiar_mais_restritivo
 1;-96 -44 -66 -42 -10;0,00212883;0,0021;-2;Inverídico;-2;Inverídico;-2;Inverídico;-2;Inverídico;Limiar 3
-6;-26 68 24 32 -40;0,683599;0,6836;2;Verídico;0;Inconclusivo;0;Inconclusivo;0;Inconclusivo;Limiar 0
-9;26 -28 -52 -11 0;0,21563;0,2156;-2;Inverídico;-2;Inverídico;0;Inconclusivo;0;Inconclusivo;Limiar 1
+6;26 -28 -52 -11 0;0,21563;0,2156;-2;Inverídico;-2;Inverídico;0;Inconclusivo;0;Inconclusivo;Limiar 1
+9;-26 68 24 32 -40;0,683599;0,6836;2;Verídico;0;Inconclusivo;0;Inconclusivo;0;Inconclusivo;Limiar 0

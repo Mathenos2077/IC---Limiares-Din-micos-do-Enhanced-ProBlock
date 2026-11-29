@@ -92,9 +92,20 @@ Tudo que altera resultados fica em `src/ic_data_models/config.py`:
 | `LIMIARES_FIXOS` | 0,8 / 0,6 / 0,45 / 0,4 / 0,2 | Modelos de limiar fixo |
 | `SEED_BASE`, `CHAVES_SEED` | 20261129; s1 = 1, s2 = 2, e1 = 3, e2 = 4, e3 = 5 | Seeds |
 
-Com o padrão (skfuzzy, 101 pontos), os valores de referência do SIFLC são
-z\*(0, 0) ≈ 0,1137, z\*(1, 1) ≈ 0,8863 e, em (IC = 0,75; coScoreMedio = 0,50),
-0,669 (bruto) e 0,7188 (normalizado). Com `"discreto"`: 0,107, 0,893 e 0,716.
+**Normalizações das saídas** (padrão, skfuzzy com 101 pontos):
+
+- **limiarScore (SIFLC)** — `NORMALIZAR_LIMIARSCORE = True`:
+  limiarScore_norm = (z\* − z\*(0, 0)) / (z\*(1, 1) − z\*(0, 0)), com (IC, coScoreMedio).
+  A saída bruta fica em [0,1137; 0,8863]; em (IC = 0,75; coScoreMedio = 0,50) vale
+  0,669 (bruto) e 0,7188 (normalizado). Com `"discreto"`: 0,107, 0,893 e 0,716.
+- **coScoreAv (SIFC)** — `NORMALIZAR_COSCOREAV = True`:
+  coScoreAv_norm = (z\* − z\*(0; 1)) / (z\*(1; 1) − z\*(0; 1)), com (accuracyLevel, confidenceScore).
+  A saída bruta fica em [0,1195; 0,8805] (mínimo em accuracyLevel = 0 com confidenceScore
+  ≥ 0,5; máximo em accuracyLevel = 1 com confidenceScore ≥ 0,5); normalizada, ocupa [0; 1].
+  Sem a normalização, o coScore de um checador nunca sairia desse intervalo pela MME.
+
+Nos dois casos, os pontos de referência são o mínimo e o máximo globais da superfície
+(conferido nas grades do S1 e do S2), então a saída normalizada fica exatamente em [0; 1].
 
 **Seeds.** Toda aleatoriedade usa `numpy.random.Generator`. Cada simulação obtém o seu
 gerador por `config.gerador(nome)` =

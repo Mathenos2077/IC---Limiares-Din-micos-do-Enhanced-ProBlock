@@ -7,7 +7,7 @@ from ic_data_models.figuras import estilo
 from ic_data_models.simulacoes._io import ler_csv
 
 NOMES_PERFIS = {
-    "competente": "Competente", "incompetente_confiante": "Incompetente confiante", "cauteloso": "Cauteloso",
+    "competente": "Competente", "incompetente_confiante": "Incompetente\nconfiante", "cauteloso": "Cauteloso",
     "aleatorio": "Aleatório", "piora": "Piora", "melhora": "Melhora",
 }
 

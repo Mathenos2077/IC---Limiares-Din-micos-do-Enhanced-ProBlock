@@ -244,3 +244,27 @@ def test_cdf_desvio_zero():
     assert cdf.getCDF([-3, -3]) == 0
     assert cdf.getCDF([3, 3]) == 1
     assert cdf.getCDF([0, 0]) == 0.5
+
+
+# ----------------------------------------------------------------------------
+# E3 — numeração das simulações do Enhanced (relatório e planilha)
+# ----------------------------------------------------------------------------
+@pytest.mark.parametrize("sim, wv, esperado", [
+    (1, [-96, -44, -66, -42, -10], 0.0021),
+    (6, [26, -28, -52, -11, 0], 0.2156),
+    (9, [-26, 68, 24, 32, -40], 0.6836),
+])
+def test_e3_numeracao_e_cdf(sim, wv, esperado):
+    from ic_data_models.simulacoes import e3_verificacao_enhanced as e3
+    assert e3.SIMULACOES[sim] == wv
+    assert e3.CDF_REFERENCIA[sim] == esperado
+    assert cdf.getCDF(e3.SIMULACOES[sim]) == pytest.approx(esperado, abs=5e-5)
+
+
+def test_e3_conclusoes():
+    from ic_data_models.simulacoes import e3_verificacao_enhanced as e3
+    # nº 9 (CDF 0,68): conclusiva só no Limiar 0; nº 6 (CDF 0,22): até o Limiar 1
+    c9 = [limiares.concluir_enhanced(cdf.getCDF(e3.SIMULACOES[9]), ls) for ls in (0.8, 0.6, 0.4, 0.2)]
+    c6 = [limiares.concluir_enhanced(cdf.getCDF(e3.SIMULACOES[6]), ls) for ls in (0.8, 0.6, 0.4, 0.2)]
+    assert c9 == [2, 0, 0, 0]
+    assert c6 == [-2, -2, 0, 0]

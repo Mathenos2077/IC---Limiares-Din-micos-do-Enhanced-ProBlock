@@ -19,12 +19,13 @@ from ic_data_models.modelo.cdf import getCDF
 from ic_data_models.simulacoes._io import dir_simulacao, salvar_csv, salvar_metadados
 
 NOME = "e3"
+# Numeração do relatório e da planilha do Enhanced ProBlock
 SIMULACOES = {
     1: [-96, -44, -66, -42, -10],
-    6: [-26, 68, 24, 32, -40],
-    9: [26, -28, -52, -11, 0],
+    6: [26, -28, -52, -11, 0],
+    9: [-26, 68, 24, 32, -40],
 }
-CDF_REFERENCIA = {1: 0.0021, 6: 0.6836, 9: 0.2156}
+CDF_REFERENCIA = {1: 0.0021, 6: 0.2156, 9: 0.6836}
 
 
 def executar(dir_base=None):
