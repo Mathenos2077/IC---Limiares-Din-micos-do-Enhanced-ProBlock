@@ -1,88 +1,90 @@
+"""
+SIFC — Sistema de Inferência Fuzzy da Coerência (accuracyLevel × confidenceScore → coScoreAv).
+
+    accuracyLevel = 1 - |newsVote - newsVoteFinal| / 4
+    confidenceScore discreto {1, 2, 3} → {0; 0,5; 1}
+
+Base de regras (15 regras):
+
+| accuracyLevel \\ confidenceScore | Não Confiante | Confiante | Altamente Confiante |
+|---|---|---|---|
+| Erro Gravíssimo | Incoerente | Muito Incoerente | Muito Incoerente |
+| Erro Grave      | Incoerente | Incoerente       | Muito Incoerente |
+| Erro Razoável   | Neutro     | Neutro           | Incoerente       |
+| Acerto Razoável | Coerente   | Coerente         | Coerente         |
+| Acerto Completo | Coerente   | Muito Coerente   | Muito Coerente   |
+
+Normalização (``config.NORMALIZAR_COSCOREAV``, padrão True, como no código antigo):
+    coScoreAv_norm = (z* - z*(0, 1)) / (z*(1, 1) - z*(0, 1))
+"""
+from functools import lru_cache
+
 import numpy as np
-import skfuzzy as fuzz
-import matplotlib.pyplot as plt
-from skfuzzy import control as ctrl
 
-assertLevel = ctrl.Antecedent(np.linspace(0, 1, 101), "assertLevel")
-confidenceScore = ctrl.Antecedent(np.linspace(0, 1, 101), "confidenceScore")
-coEscore = ctrl.Consequent(np.linspace(0, 1, 101), "coEscore")
+from ic_data_models import config
+from ic_data_models.modelo.mamdani import SistemaMamdani
 
-assertLevelC = ["erroGravíssimo", "erroGrave", "erroRazoável", "acertoRazoável", "acertoCompleto"]
-confidenceC = ["naoConfiante", "neutro", "confiante"]
-coEscoreC = ["muitoIncoerente", "incoerente", "neutro", "coerente", "muitoCoerente"]
+# Índices do coScoreAv (0 = Muito Incoerente ... 4 = Muito Coerente)
+REGRAS_SIFC = (
+    (1, 0, 0),   # Erro Gravíssimo
+    (1, 1, 0),   # Erro Grave
+    (2, 2, 1),   # Erro Razoável
+    (3, 3, 3),   # Acerto Razoável
+    (3, 4, 4),   # Acerto Completo
+)
 
-sigma3 = np.abs(1.00 - 0.50) / (2 * np.sqrt(2 * np.log(2))) # sigma calculado para func. pert. com 3 conjuntos
-sigma5 = np.abs(0.50 - 0.25) / (2 * np.sqrt(2 * np.log(2))) # sigma calculado para func. pert. com 5 conjuntos
-g = 0.125
-assertLevel[assertLevelC[0]] = fuzz.gaussmf(assertLevel.universe, 0.00, sigma5)
-assertLevel[assertLevelC[1]] = fuzz.gaussmf(assertLevel.universe, 0.25, sigma5)
-assertLevel[assertLevelC[2]] = fuzz.gaussmf(assertLevel.universe, 0.50, sigma5)
-assertLevel[assertLevelC[3]] = fuzz.gaussmf(assertLevel.universe, 0.75, sigma5)
-assertLevel[assertLevelC[4]] = fuzz.gaussmf(assertLevel.universe, 1.00, sigma5)
-
-confidenceScore[confidenceC[0]] = fuzz.gaussmf(confidenceScore.universe, 0.00, sigma3)
-confidenceScore[confidenceC[1]] = fuzz.gaussmf(confidenceScore.universe, 0.50, sigma3)
-confidenceScore[confidenceC[2]] = fuzz.gaussmf(confidenceScore.universe, 1.00, sigma3)
-
-coEscore[coEscoreC[0]] = fuzz.gaussmf(assertLevel.universe, 0.00, sigma5)
-coEscore[coEscoreC[1]] = fuzz.gaussmf(assertLevel.universe, 0.25, sigma5)
-coEscore[coEscoreC[2]] = fuzz.gaussmf(assertLevel.universe, 0.50, sigma5)
-coEscore[coEscoreC[3]] = fuzz.gaussmf(assertLevel.universe, 0.75, sigma5)
-coEscore[coEscoreC[4]] = fuzz.gaussmf(assertLevel.universe, 1.00, sigma5)
-
-rules = []
-
-rules.append(ctrl.Rule(assertLevel[assertLevelC[0]] & confidenceScore[confidenceC[0]], coEscore[coEscoreC[1]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[0]] & confidenceScore[confidenceC[1]], coEscore[coEscoreC[0]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[0]] & confidenceScore[confidenceC[2]], coEscore[coEscoreC[0]]))
-
-rules.append(ctrl.Rule(assertLevel[assertLevelC[1]] & confidenceScore[confidenceC[0]], coEscore[coEscoreC[1]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[1]] & confidenceScore[confidenceC[1]], coEscore[coEscoreC[1]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[1]] & confidenceScore[confidenceC[2]], coEscore[coEscoreC[0]]))
-
-rules.append(ctrl.Rule(assertLevel[assertLevelC[2]] & confidenceScore[confidenceC[0]], coEscore[coEscoreC[2]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[2]] & confidenceScore[confidenceC[1]], coEscore[coEscoreC[2]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[2]] & confidenceScore[confidenceC[2]], coEscore[coEscoreC[1]]))
-
-rules.append(ctrl.Rule(assertLevel[assertLevelC[3]] & confidenceScore[confidenceC[0]], coEscore[coEscoreC[3]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[3]] & confidenceScore[confidenceC[1]], coEscore[coEscoreC[3]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[3]] & confidenceScore[confidenceC[2]], coEscore[coEscoreC[3]]))
-
-rules.append(ctrl.Rule(assertLevel[assertLevelC[4]] & confidenceScore[confidenceC[0]], coEscore[coEscoreC[3]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[4]] & confidenceScore[confidenceC[1]], coEscore[coEscoreC[4]]))
-rules.append(ctrl.Rule(assertLevel[assertLevelC[4]] & confidenceScore[confidenceC[2]], coEscore[coEscoreC[4]]))
-
-system = ctrl.ControlSystem(rules)
-sim = ctrl.ControlSystemSimulation(system)
-
-sim.input["assertLevel"] = 0
-sim.input["confidenceScore"] = 1
-sim.compute()
-min = sim.output["coEscore"]
-
-sim.input["assertLevel"] = 1
-sim.input["confidenceScore"] = 1
-sim.compute()
-max = sim.output["coEscore"]
-
-def getCoEscoreIndividual_5var(rules, accLevelIndividual, confidenceScoreIndividual, normalizar=False):
-
-    sim.input["assertLevel"] = accLevelIndividual
-    sim.input["confidenceScore"] = confidenceScoreIndividual
-    sim.compute()
-
-    if normalizar == True:
-        coEscoreFinal = (sim.output["coEscore"] - min) / (max - min) # Normalizado
-        return coEscoreFinal
-    
-    coEscoreFinal = sim.output["coEscore"] # Não normalizado
-    return coEscoreFinal
+# Pontos de referência da normalização: (accuracyLevel, confidenceScore)
+PONTO_MIN = (0.0, 1.0)
+PONTO_MAX = (1.0, 1.0)
 
 
-assertLevel = [0.00, 0.25, 0.50, 0.75, 1.00]
-confidenceScore = [0.00, 0.50, 1.00]
+def accuracyLevel(newsVote, newsVoteFinal):
+    """accuracyLevel = 1 - |newsVote - newsVoteFinal| / 4 (rótulos em {-2, ..., 2})."""
+    return 1.0 - np.abs(np.asarray(newsVote, dtype=float) - np.asarray(newsVoteFinal, dtype=float)) / 4.0
 
-for assertLevelValue in assertLevel:
-    for confidenceScoreValue in confidenceScore:
-        coScore = getCoEscoreIndividual_5var(rules, assertLevelValue, confidenceScoreValue, True)
-        print("assertLevel = ", assertLevelValue, "  &&  confidenceScore = ", confidenceScoreValue, "  ---->   coScore = ", coScore)
+
+def mapear_confidenceScore(confidenceScore):
+    """confidenceScore discreto 1 (Não Confiante), 2 (Confiante), 3 (Altamente Confiante) → {0; 0,5; 1}."""
+    c = np.asarray(confidenceScore, dtype=float)
+    if np.any((c < 1) | (c > 3)):
+        raise ValueError("confidenceScore discreto deve estar em {1, 2, 3}.")
+    return (c - 1.0) / 2.0
+
+
+@lru_cache(maxsize=None)
+def _sistema(n_pontos, metodo):
+    s = SistemaMamdani("accuracyLevel", "confidenceScore", "coScoreAv", REGRAS_SIFC, n_pontos, metodo)
+    return s, s.inferir(*PONTO_MIN), s.inferir(*PONTO_MAX)
+
+
+def sistema_sifc(n_pontos=None, metodo=None):
+    """(sistema, z*(0,1), z*(1,1)) para a configuração dada (ou a de ``config``)."""
+    return _sistema(n_pontos or config.N_PONTOS_UNIVERSO, metodo or config.METODO_CENTROIDE)
+
+
+def coScoreAv(accuracyLevel, confidenceScore, normalizar=None, metodo=None, n_pontos=None):
+    """
+    Coerência de uma avaliação (saída do SIFC). Aceita escalares ou arrays.
+
+    :param accuracyLevel: em [0, 1]
+    :param confidenceScore: já mapeado para [0, 1] (ver ``mapear_confidenceScore``)
+    :param normalizar: None → ``config.NORMALIZAR_COSCOREAV``
+    """
+    s, zmin, zmax = sistema_sifc(n_pontos, metodo)
+    z = s.inferir(accuracyLevel, confidenceScore)
+    normalizar = config.NORMALIZAR_COSCOREAV if normalizar is None else normalizar
+    if normalizar:
+        return (z - zmin) / (zmax - zmin)
+    return z
+
+
+def tabela_pontos_regras(normalizar=None, metodo=None, n_pontos=None):
+    """
+    coScoreAv nos 15 pontos das regras: accuracyLevel ∈ {0; 0,25; 0,5; 0,75; 1} × confidenceScore ∈ {0; 0,5; 1}.
+
+    :return: array (5, 3)
+    """
+    acc = np.array([0.0, 0.25, 0.5, 0.75, 1.0])
+    conf = np.array([0.0, 0.5, 1.0])
+    A, C = np.meshgrid(acc, conf, indexing="ij")
+    return coScoreAv(A, C, normalizar, metodo, n_pontos)

@@ -1,95 +1,57 @@
-import numpy as np
-import skfuzzy as fuzz
-import matplotlib.pyplot as plt
-from skfuzzy import control as ctrl
+"""
+SIFLC — Sistema de Inferência Fuzzy do limiarScore (IC × coScoreMedio → limiarScore).
 
-# Definição das variáveis e seus conjuntos fuzzy
-coEscore = ctrl.Antecedent(np.linspace(0, 1, 101), "coEscore")
-ic = ctrl.Antecedent(np.linspace(0, 1, 101), "ic")
-limiarScore = ctrl.Consequent(np.linspace(0, 1, 101), "limiarScore")
+Base de regras (15 regras, completa):
 
-coEscoreC = ["muitoIncoerente", "incoerente", "neutro", "coerente", "muitoCoerente"]
-icC = ["inconvicto", "intermediario", "convicto"] 
-limiarScoreC = ["extr. baixo", "muito baixo", "baixo", "levemente baixo", "intermediario", "levemente alto", "alto", "muito alto", "extr. alto"]
+| IC \\ coScoreMedio | Muito Incoerente | Incoerente | Neutro | Coerente | Muito Coerente |
+|---|---|---|---|---|---|
+| Inconvicto    | Extr. Baixo     | Extr. Baixo     | Muito Baixo   | Muito Baixo    | Baixo          |
+| Intermediário | Levemente Baixo | Levemente Baixo | Intermediário | Levemente Alto | Levemente Alto |
+| Convicto      | Alto            | Muito Alto      | Muito Alto    | Extr. Alto     | Extr. Alto     |
 
-g_co = 0.125
-sigma_co = np.abs(2 * g_co) / (2 * np.sqrt(2 * np.log(2)))
+Normalização (``config.NORMALIZAR_LIMIARSCORE``):
+    limiarScore_norm = (z* - z*(0, 0)) / (z*(1, 1) - z*(0, 0))
 
-coEscore[coEscoreC[0]] = fuzz.gaussmf(coEscore.universe, 0 * g_co, sigma_co)
-coEscore[coEscoreC[1]] = fuzz.gaussmf(coEscore.universe, 2 * g_co, sigma_co)
-coEscore[coEscoreC[2]] = fuzz.gaussmf(coEscore.universe, 4 * g_co, sigma_co)
-coEscore[coEscoreC[3]] = fuzz.gaussmf(coEscore.universe, 6 * g_co, sigma_co)
-coEscore[coEscoreC[4]] = fuzz.gaussmf(coEscore.universe, 8 * g_co, sigma_co)
+Valores com o padrão (skfuzzy, 101 pontos): z*(0,0) ≈ 0,1137; z*(1,1) ≈ 0,8863;
+z*(0,75; 0,50) ≈ 0,669 (bruto) e ≈ 0,7188 (normalizado).
+"""
+from functools import lru_cache
 
-g_ic = 0.25 
-sigma_ic = np.abs(2 * g_ic) / (2 * np.sqrt(2 * np.log(2)))
+from ic_data_models import config
+from ic_data_models.modelo.mamdani import SistemaMamdani
 
-ic[icC[0]] = fuzz.gaussmf(ic.universe, 0.0, sigma_ic)
-ic[icC[1]] = fuzz.gaussmf(ic.universe, 0.5, sigma_ic)
-ic[icC[2]] = fuzz.gaussmf(ic.universe, 1.0, sigma_ic)
+# Índices dos conjuntos do limiarScore (0 = Extremamente Baixo ... 8 = Extremamente Alto)
+REGRAS_SIFLC = (
+    (0, 0, 1, 1, 2),   # Inconvicto
+    (3, 3, 4, 5, 5),   # Intermediário
+    (6, 7, 7, 8, 8),   # Convicto
+)
 
 
-g_lim = 0.0625
-sigma_lim = np.abs(2 * g_lim) / (2 * np.sqrt(2 * np.log(2)))
+@lru_cache(maxsize=None)
+def _sistema(n_pontos, metodo):
+    s = SistemaMamdani("IC", "coScoreMedio", "limiarScore", REGRAS_SIFLC, n_pontos, metodo)
+    z00 = s.inferir(0.0, 0.0)
+    z11 = s.inferir(1.0, 1.0)
+    return s, z00, z11
 
-limiarScore[limiarScoreC[0]] = fuzz.gaussmf(limiarScore.universe, 0 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[1]] = fuzz.gaussmf(limiarScore.universe, 2 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[2]] = fuzz.gaussmf(limiarScore.universe, 4 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[3]] = fuzz.gaussmf(limiarScore.universe, 6 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[4]] = fuzz.gaussmf(limiarScore.universe, 8 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[5]] = fuzz.gaussmf(limiarScore.universe, 10 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[6]] = fuzz.gaussmf(limiarScore.universe, 12 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[7]] = fuzz.gaussmf(limiarScore.universe, 14 * g_lim, sigma_lim)
-limiarScore[limiarScoreC[8]] = fuzz.gaussmf(limiarScore.universe, 16 * g_lim, sigma_lim)
-# Definição da nova base de regras (COMPLETA - sem poda)
-rules = []
 
-rules = []
+def sistema_siflc(n_pontos=None, metodo=None):
+    """(sistema, z*(0,0), z*(1,1)) para a configuração dada (ou a de ``config``)."""
+    return _sistema(n_pontos or config.N_PONTOS_UNIVERSO, metodo or config.METODO_CENTROIDE)
 
-rules.append(ctrl.Rule(ic[icC[0]] & coEscore[coEscoreC[0]], limiarScore[limiarScoreC[0]]))
-rules.append(ctrl.Rule(ic[icC[0]] & coEscore[coEscoreC[1]], limiarScore[limiarScoreC[0]]))
-rules.append(ctrl.Rule(ic[icC[0]] & coEscore[coEscoreC[2]], limiarScore[limiarScoreC[1]]))
-rules.append(ctrl.Rule(ic[icC[0]] & coEscore[coEscoreC[3]], limiarScore[limiarScoreC[1]]))
-rules.append(ctrl.Rule(ic[icC[0]] & coEscore[coEscoreC[4]], limiarScore[limiarScoreC[2]]))
 
-rules.append(ctrl.Rule(ic[icC[1]] & coEscore[coEscoreC[0]], limiarScore[limiarScoreC[3]]))
-rules.append(ctrl.Rule(ic[icC[1]] & coEscore[coEscoreC[1]], limiarScore[limiarScoreC[3]]))
-rules.append(ctrl.Rule(ic[icC[1]] & coEscore[coEscoreC[2]], limiarScore[limiarScoreC[4]]))
-rules.append(ctrl.Rule(ic[icC[1]] & coEscore[coEscoreC[3]], limiarScore[limiarScoreC[5]]))
-rules.append(ctrl.Rule(ic[icC[1]] & coEscore[coEscoreC[4]], limiarScore[limiarScoreC[5]]))
+def limiarScore(IC, coScoreMedio, normalizar=None, metodo=None, n_pontos=None):
+    """
+    limiarScore do SIFLC. Aceita escalares ou arrays.
 
-rules.append(ctrl.Rule(ic[icC[2]] & coEscore[coEscoreC[0]], limiarScore[limiarScoreC[6]]))
-rules.append(ctrl.Rule(ic[icC[2]] & coEscore[coEscoreC[1]], limiarScore[limiarScoreC[7]]))
-rules.append(ctrl.Rule(ic[icC[2]] & coEscore[coEscoreC[2]], limiarScore[limiarScoreC[7]]))
-rules.append(ctrl.Rule(ic[icC[2]] & coEscore[coEscoreC[3]], limiarScore[limiarScoreC[8]]))
-rules.append(ctrl.Rule(ic[icC[2]] & coEscore[coEscoreC[4]], limiarScore[limiarScoreC[8]]))
-
-system = ctrl.ControlSystem(rules)
-sim = ctrl.ControlSystemSimulation(system)
-
-sim.input["ic"] = 0
-sim.input["coEscore"] = 0
-sim.compute()
-min_score = sim.output["limiarScore"]
-sim.input["ic"] = 1
-sim.input["coEscore"] = 1
-sim.compute()
-max_score = sim.output["limiarScore"]
-
-def getLimiarScore_v4(coScoreTotal, IC, isNormalizado=False):
-
-    sim.input["ic"] = IC
-    sim.input["coEscore"] = coScoreTotal
-    sim.compute()
-
-    if isNormalizado == True:
-        return (sim.output["limiarScore"] - min_score) / (max_score - min_score) # Normalizado
-    else:
-        return sim.output["limiarScore"] # Não normalizado
-
-if __name__ == "__main__":
-    print("LimiarScore: ", getLimiarScore_v4(
-        1.0, # coScoreTotal
-        0.8, # IC
-        True # isNormalizado  
-    ))
+    :param IC: Índice de Convicção em [0, 1]
+    :param coScoreMedio: coerência média do grupo em [0, 1]
+    :param normalizar: None → ``config.NORMALIZAR_LIMIARSCORE``
+    """
+    s, z00, z11 = sistema_siflc(n_pontos, metodo)
+    z = s.inferir(IC, coScoreMedio)
+    normalizar = config.NORMALIZAR_LIMIARSCORE if normalizar is None else normalizar
+    if normalizar:
+        return (z - z00) / (z11 - z00)
+    return z

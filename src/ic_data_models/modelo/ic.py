@@ -1,117 +1,95 @@
+"""
+Índice de Convicção (IC V4).
+
+Para o checador k que votou no rótulo i ∈ {-2, -1, 0, 1, 2}, com subjectScore S ∈ [1, 5]:
+
+    Ŝ_{i,k} = a + (S_{i,k} - 1)(b - a) / 4,   a = 1 - P_s,  b = 1 + P_s,  P_s = (N - 1)/(N + 1)
+    Q_i = Σ_k Ŝ_{i,k}
+    IC  = ½ · | Σ_i Q_i² · i / Σ_i Q_i² |      (IC = 0 se Σ_i Q_i² = 0)
+
+N = nº de checadores de especialidade mínima (S = 1) que anulam um de especialidade
+máxima (S = 5), pois b/a = N. Com N = 1 (a = b = 1) recupera-se o IC de contagem de
+votos (antigo ``ic_calculo.getIC`` / modelo ``nao_podado_v3``).
+
+Nomes antigos ``v4_IC_aaa_bbb`` correspondem a (a, b) = (0,aaa; 1,bbb); por exemplo,
+``v4_IC_080_120`` = N 1,5 e ``v4_IC_050_150`` = N 3.
+"""
 import numpy as np
-import matplotlib.pyplot as plt
 
-### Calcula o IC - Índice de Convicção (Seu código original)
-def getIC_v4(newsVoteArray, subjectScoreArray, min=0.5, max=1.5, square=True):
-    pontuacaoAval = [0, 0, 0, 0, 0]
-    
-    def calcular_valor(subjectScore, min, max):
-        return min + ((subjectScore - 1) / 4) * (max - min)
+ROTULOS = np.array([-2, -1, 0, 1, 2])
 
-    for i in range(len(newsVoteArray)):
-        if newsVoteArray[i] == -2:
-            pontuacaoAval[0] += calcular_valor(subjectScoreArray[i], min, max)
-        elif newsVoteArray[i] == -1:
-            pontuacaoAval[1] += calcular_valor(subjectScoreArray[i], min, max)
-        elif newsVoteArray[i] == 0:
-            pontuacaoAval[2] += calcular_valor(subjectScoreArray[i], min, max)
-        elif newsVoteArray[i] == 1:
-            pontuacaoAval[3] += calcular_valor(subjectScoreArray[i], min, max)
-        elif newsVoteArray[i] == 2:
-            pontuacaoAval[4] += calcular_valor(subjectScoreArray[i], min, max)
 
-    valores = [
-        -2, 
-        -1, 
-        0, 
-        1, 
-        2, 
-    ]
+def Ps_de_N(N):
+    """P_s = (N - 1) / (N + 1)."""
+    if np.any(np.asarray(N) < 1):
+        raise ValueError("N deve ser >= 1.")
+    return (np.asarray(N, dtype=float) - 1.0) / (np.asarray(N, dtype=float) + 1.0)
 
-    votosFinal = []
 
-    if square == True:
-        for i in range(5):
-            votosFinal.append(np.square(pontuacaoAval[i]) * valores[i])
+def ab_de_N(N):
+    """(a, b) = (1 - P_s, 1 + P_s)."""
+    ps = Ps_de_N(N)
+    return 1.0 - ps, 1.0 + ps
 
-        n = 0
-        for i in range(len(pontuacaoAval)):
-            n += np.square(pontuacaoAval[i])
-        
-        # Evita divisão por zero caso todos os pesos se anulem
-        if n == 0:
-            return 0
-        ic = sum(votosFinal) / n
-    else:
-        for i in range(5):
-            votosFinal.append(pontuacaoAval[i] * valores[i])
-        
-        soma_pontuacao = sum(pontuacaoAval)
-        if soma_pontuacao == 0:
-            return 0
-        ic = sum(votosFinal) / soma_pontuacao
-     
-    return abs(ic/2)
 
-### Nova Função de Teste e Gráfico
-def plot_ic_sensibilidade(newsVoteArray, subjectScoreArray, pares_limites=None, square=True):
+def N_de_ab(a, b):
+    """N equivalente a (a, b): N = b / a."""
+    return b / a
+
+
+def normalizar_subjectScore(subjectScore, a, b):
+    """Ŝ = a + (S - 1)(b - a)/4."""
+    return a + (np.asarray(subjectScore, dtype=float) - 1.0) * (b - a) / 4.0
+
+
+def _resolver_ab(N, a, b):
+    if N is not None and (a is not None or b is not None):
+        raise ValueError("Informe N ou (a, b), não ambos.")
+    if N is not None:
+        return ab_de_N(N)
+    if a is None or b is None:
+        raise ValueError("Informe N ou (a, b).")
+    return float(a), float(b)
+
+
+def pontuacoes(newsVotes, subjectScores, N=None, a=None, b=None):
     """
-    Testa o algoritmo para os limites 'min' e 'max' definidos na lista de pares.
+    Q_i de cada rótulo. Aceita uma rodada (vetores de tamanho K) ou um lote
+    (matrizes R × K, uma rodada por linha).
+
+    :return: array (..., 5) com Q_{-2}, Q_{-1}, Q_0, Q_1, Q_2
     """
-    if pares_limites is None:
-        pares_limites = [(1.0, 1.0), (0.8, 1.2), (0.66, 1.33), (0.57, 1.43), (0.5, 1.5)]
-        
-    eixo_x_labels = [] 
-    valores_ic = []
-    indices = range(len(pares_limites))
-    
-    for min_val, max_val in pares_limites:
-        # Calcula o IC para o cenário atual
-        ic = getIC_v4(newsVoteArray, subjectScoreArray, min=min_val, max=max_val, square=square)
-        valores_ic.append(ic)
-        
-        # Salva o par [min, max] como texto para o eixo X do gráfico
-        eixo_x_labels.append(f"{min_val:.2f} | {max_val:.2f}")
-
-    # Plotagem
-    plt.figure(figsize=(9, 6))
-    plt.plot(indices, valores_ic, marker='o', linestyle='-', color='#1f77b4', linewidth=2, markersize=6)
-    plt.plot(indices[0], valores_ic[0], marker='o', color='red', markersize=10, label='Modelo Antigo (1.0 | 1.0)')
-    plt.xticks(indices, eixo_x_labels, rotation=45, ha='right')
-    plt.title('Sensibilidade do IC em Relação aos Limites [Min | Max]', fontsize=14, pad=15)
-    plt.xlabel('Pares de Limites [Mínimo | Máximo]', fontsize=12)
-    plt.ylabel('Resultado do IC Calculado', fontsize=12)
-    plt.grid(True, linestyle='--', alpha=0.6)
-    plt.legend()
-    plt.tight_layout()
-    plt.show()
+    a, b = _resolver_ab(N, a, b)
+    v = np.asarray(newsVotes)
+    s_hat = normalizar_subjectScore(subjectScores, a, b)
+    if not np.all(np.isin(v, ROTULOS)):
+        raise ValueError("newsVote deve estar em {-2, -1, 0, 1, 2}.")
+    return np.stack([np.where(v == r, s_hat, 0.0).sum(axis=-1) for r in ROTULOS], axis=-1)
 
 
-if __name__ == "__main__":
-    '''
-    # Cenário de teste
-    cenario_votos = np.array([2, 2, -2, -2, -2, -2])
-    cenario_scores = np.array([5, 5, 1, 1, 1, 1])
-    
-    # Pares de limites (min, max) definidos
-    pares_a_b = [
-        (1.0, 1.0),
-        (0.8, 1.2),
-        (0.66, 1.33),
-        (0.57, 1.43),
-        (0.5, 1.5)
-    ]
-    
-    print("Gerando gráfico de sensibilidade...")
-    plot_ic_sensibilidade(cenario_votos, cenario_scores, pares_limites=pares_a_b, square=True)
-    '''
+def ic_de_pontuacoes(Q):
+    """IC = ½ |Σ Q_i² i / Σ Q_i²| (0 se Σ Q_i² = 0)."""
+    Q2 = np.asarray(Q, dtype=float) ** 2
+    den = Q2.sum(axis=-1)
+    num = (Q2 * ROTULOS).sum(axis=-1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ic = np.where(den == 0, 0.0, 0.5 * np.abs(num / np.where(den == 0, 1.0, den)))
+    return float(ic) if np.ndim(ic) == 0 else ic
 
-    votos = np.array([-2, 2, 2, 2, -2])
-    scores = np.array([5, 3, 2, 2, 1])
-    ps = 0.5
-    a = 1 - ps
-    b = 1 + ps
-    ic = getIC_v4(votos, scores, a, b, True)
 
-    print("IC: ", ic)
-    
+def calcular_ic(newsVotes, subjectScores, N=None, a=None, b=None):
+    """
+    IC V4 de uma rodada (vetores) ou de um lote de rodadas (matrizes R × K).
+
+    :param N: parâmetro de projeto (>= 1). Alternativamente, informe (a, b).
+    """
+    return ic_de_pontuacoes(pontuacoes(newsVotes, subjectScores, N, a, b))
+
+
+def calcular_ic_contagem(contagens):
+    """
+    IC de contagem de votos (= IC V4 com N = 1).
+
+    :param contagens: quantidade de votos [-2, -1, 0, 1, 2]
+    """
+    return ic_de_pontuacoes(np.asarray(contagens, dtype=float))
