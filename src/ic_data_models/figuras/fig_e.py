@@ -3,6 +3,9 @@ Figuras do E1 e do E2:
 e1_ic_por_N, e2_conclusoes_por_modelo, e2_conclusao_por_faixa_ic,
 e2_conclusao_por_faixa_coScoreMedio, e2_sensibilidade_N,
 e2_matriz_confusao_v4_vs_fixo04, e2_matriz_confusao_v4_vs_N1.
+
+e2_conclusao_por_faixa_ic é um gráfico de linhas (modelo dinâmico × Limiares 0–3
+do Enhanced); e2_conclusao_por_faixa_coScoreMedio continua em barras agrupadas.
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -101,10 +104,52 @@ def _fig_faixas(variavel, nome, rotulo_x, dir_dados, dir_saida):
     return estilo.salvar(fig, nome, dir_saida)
 
 
+# Linhas do modelo dinâmico contra os limiares fixos do Enhanced ProBlock (Limiar 0 a 3),
+# por faixa de IC. Substitui o gráfico de barras e2_conclusao_por_faixa_ic.
+LIMIARES_ENHANCED = [  # (id do modelo fixo, rótulo); ls 0,8 / 0,6 / 0,4 / 0,2
+    ("fixo_01_09", "Limiar 3 fixo (inconclusivo entre 0,1 e 0,9)"),
+    ("fixo_02_08", "Limiar 2 fixo (inconclusivo entre 0,2 e 0,8)"),
+    ("fixo_03_07", "Limiar 1 fixo (inconclusivo entre 0,3 e 0,7)"),
+    ("fixo_04_06", "Limiar 0 fixo (inconclusivo entre 0,4 e 0,6)"),
+]
+
+
+def _milhar(n):
+    return f"{int(n):,}".replace(",", ".")
+
+
+def fig_e2_faixa_ic_linhas(dir_dados=None, dir_saida=None):
+    f = ler_csv("e2", "faixas", dir_dados)
+    f = f[(f["variavel"] == "IC") & (f["modo"] == MODO)]
+    faixas = list(dict.fromkeys(f["faixa"]))   # ordem de gravação = ordem das faixas
+    dinamico = id_v4(config.N_REFERENCIA)
+    serie = [(dinamico, f"Modelo dinâmico (N = {estilo.num(config.N_REFERENCIA)})",
+              estilo.CATEGORICA[0], 3.0, "o", "-", 7, 3)]
+    for (mid, rot), cor, mk in zip(LIMIARES_ENHANCED,
+                                   [estilo.CATEGORICA[i] for i in (1, 2, 4, 5)], ["s", "^", "v", "D"]):
+        serie.append((mid, rot, cor, 1.6, mk, "--", 5.5, 2))
+
+    x = np.arange(len(faixas))
+    fig, ax = plt.subplots(figsize=(estilo.LARGURA, 4.8))
+    for mid, rot, cor, lw, mk, ls, ms, z in serie:
+        d = f[f["modelo"] == mid].set_index("faixa").loc[faixas]
+        ax.plot(x, 100 * d["taxa_conclusao"], ls, color=cor, lw=lw, marker=mk, ms=ms, label=rot, zorder=z)
+    nrod = f[f["modelo"] == dinamico].set_index("faixa").loc[faixas, "n_rodadas"]
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{fx}\n({_milhar(n_)} rodadas)" for fx, n_ in zip(faixas, nrod)])
+    ax.set_ylim(-3, 103)
+    ax.set_xlabel("Faixa de IC da rodada avaliativa", labelpad=8)
+    ax.set_ylabel("Rodadas concluídas")
+    ax.grid(axis="x", visible=False)
+    _pct(ax)
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=1, frameon=False, fontsize=10)
+    fig.tight_layout(rect=(0, 0.28, 1, 1))
+    return estilo.salvar(fig, "e2_conclusao_por_faixa_ic", dir_saida)
+
+
 def fig_e2_faixas(dir_dados=None, dir_saida=None):
     return [
-        _fig_faixas("IC", "e2_conclusao_por_faixa_ic", f"Faixa de IC (N = {estilo.num(config.N_REFERENCIA)})",
-                    dir_dados, dir_saida),
+        fig_e2_faixa_ic_linhas(dir_dados, dir_saida),
         _fig_faixas("coScoreMedio", "e2_conclusao_por_faixa_coScoreMedio", "Faixa de coScoreMedio",
                     dir_dados, dir_saida),
     ]
