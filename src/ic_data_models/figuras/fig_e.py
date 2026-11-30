@@ -4,8 +4,8 @@ e1_ic_por_N, e2_conclusoes_por_modelo, e2_conclusao_por_faixa_ic,
 e2_conclusao_por_faixa_coScoreMedio, e2_sensibilidade_N,
 e2_matriz_confusao_v4_vs_fixo04, e2_matriz_confusao_v4_vs_N1.
 
-e2_conclusao_por_faixa_ic é um gráfico de linhas (modelo dinâmico × Limiares 0–3
-do Enhanced); e2_conclusao_por_faixa_coScoreMedio continua em barras agrupadas.
+As figuras por faixa (e2_conclusao_por_faixa_ic e e2_conclusao_por_faixa_coScoreMedio)
+são gráficos de linhas: modelo dinâmico × Limiares 0–3 do Enhanced (sem o fixo 0,45).
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -78,34 +78,9 @@ def fig_e2_conclusoes(dir_dados=None, dir_saida=None):
     return estilo.salvar(fig, "e2_conclusoes_por_modelo", dir_saida)
 
 
-def _fig_faixas(variavel, nome, rotulo_x, dir_dados, dir_saida):
-    f = ler_csv("e2", "faixas", dir_dados)
-    f = f[(f["variavel"] == variavel) & (f["modo"] == MODO)]
-    faixas = list(dict.fromkeys(f["faixa"]))   # ordem de gravação = ordem das faixas
-    serie = [modelo_v4(config.N_REFERENCIA)] + sorted(modelos_fixos(), key=lambda m: m.ls)
-    n = len(serie)
-    larg = 0.8 / n
-    x = np.arange(len(faixas))
-    fig, ax = plt.subplots(figsize=(estilo.LARGURA, 3.4))
-    for k, m in enumerate(serie):
-        d = f[f["modelo"] == m.id].set_index("faixa").loc[faixas]
-        ax.bar(x - 0.4 + larg * (k + 0.5), 100 * d["taxa_conclusao"], width=larg, color=estilo.CATEGORICA[k],
-               edgecolor="#ffffff", linewidth=0.8, label=m.rotulo)
-    nrod = f[f["modelo"] == serie[0].id].set_index("faixa").loc[faixas, "n_rodadas"]
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"{fx}\nn = {int(n_):,}".replace(f"{int(n_):,}", f"{int(n_):,}".replace(",", "."))
-                        for fx, n_ in zip(faixas, nrod)])
-    ax.set_ylim(0, 100)
-    ax.set_xlabel(rotulo_x)
-    ax.set_ylabel("Taxa de conclusão")
-    ax.grid(axis="x", visible=False)
-    _pct(ax)
-    ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
-    return estilo.salvar(fig, nome, dir_saida)
-
-
 # Linhas do modelo dinâmico contra os limiares fixos do Enhanced ProBlock (Limiar 0 a 3),
-# por faixa de IC. Substitui o gráfico de barras e2_conclusao_por_faixa_ic.
+# por faixa de IC e de coScoreMedio. Substitui os gráficos de barras de fig_e2_faixas
+# (a versão em barras está em deprecated/figuras/fig_e2_faixas_barras.py).
 LIMIARES_ENHANCED = [  # (id do modelo fixo, rótulo); ls 0,8 / 0,6 / 0,4 / 0,2
     ("fixo_01_09", "Limiar 3 fixo (inconclusivo entre 0,1 e 0,9)"),
     ("fixo_02_08", "Limiar 2 fixo (inconclusivo entre 0,2 e 0,8)"),
@@ -118,9 +93,9 @@ def _milhar(n):
     return f"{int(n):,}".replace(",", ".")
 
 
-def fig_e2_faixa_ic_linhas(dir_dados=None, dir_saida=None):
+def _fig_faixas_linhas(variavel, nome, rotulo_x, dir_dados=None, dir_saida=None):
     f = ler_csv("e2", "faixas", dir_dados)
-    f = f[(f["variavel"] == "IC") & (f["modo"] == MODO)]
+    f = f[(f["variavel"] == variavel) & (f["modo"] == MODO)]
     faixas = list(dict.fromkeys(f["faixa"]))   # ordem de gravação = ordem das faixas
     dinamico = id_v4(config.N_REFERENCIA)
     serie = [(dinamico, f"Modelo dinâmico (N = {estilo.num(config.N_REFERENCIA)})",
@@ -138,20 +113,21 @@ def fig_e2_faixa_ic_linhas(dir_dados=None, dir_saida=None):
     ax.set_xticks(x)
     ax.set_xticklabels([f"{fx}\n({_milhar(n_)} rodadas)" for fx, n_ in zip(faixas, nrod)])
     ax.set_ylim(-3, 103)
-    ax.set_xlabel("Faixa de IC da rodada avaliativa", labelpad=8)
+    ax.set_xlabel(rotulo_x, labelpad=8)
     ax.set_ylabel("Rodadas concluídas")
     ax.grid(axis="x", visible=False)
     _pct(ax)
     fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=1, frameon=False, fontsize=10)
     fig.tight_layout(rect=(0, 0.28, 1, 1))
-    return estilo.salvar(fig, "e2_conclusao_por_faixa_ic", dir_saida)
+    return estilo.salvar(fig, nome, dir_saida)
 
 
 def fig_e2_faixas(dir_dados=None, dir_saida=None):
     return [
-        fig_e2_faixa_ic_linhas(dir_dados, dir_saida),
-        _fig_faixas("coScoreMedio", "e2_conclusao_por_faixa_coScoreMedio", "Faixa de coScoreMedio",
-                    dir_dados, dir_saida),
+        _fig_faixas_linhas("IC", "e2_conclusao_por_faixa_ic", "Faixa de IC da rodada avaliativa",
+                           dir_dados, dir_saida),
+        _fig_faixas_linhas("coScoreMedio", "e2_conclusao_por_faixa_coScoreMedio",
+                           "Faixa de coScoreMedio da rodada avaliativa", dir_dados, dir_saida),
     ]
 
 

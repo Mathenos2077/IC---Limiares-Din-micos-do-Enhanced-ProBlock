@@ -101,6 +101,12 @@ foi movido para `modelo/sifc.py` e reescrito.
 | `*.png` (raiz) | Figuras de funções de pertinência e resultados soltas na raiz | Idem | `resultados/figuras/` |
 | `funcoes_pertinencia/*.png` | Antigo `pictures/funções de pertinência/deprecated/` | Figuras antigas | `resultados/figuras/fp_*` |
 
+## Figuras — `figuras/`
+
+| Arquivo | O que era | Por que foi depreciado | Substituído por |
+|---|---|---|---|
+| `fig_e2_faixas_barras.py` | `_fig_faixas`: barras agrupadas da taxa de conclusão por faixa de IC e de coScoreMedio (V4 N = 1,5 + os 5 fixos), retirada de `figuras/fig_e.py` | Difícil de ler no relatório | `figuras/fig_e.py` (`_fig_faixas_linhas`: linhas, dinâmico × Limiares 0–3) |
+
 ## `new_deprecated/`
 
 Pasta pré-existente com simulações ainda mais antigas (`simulacao*.py`). Mantida como estava.
