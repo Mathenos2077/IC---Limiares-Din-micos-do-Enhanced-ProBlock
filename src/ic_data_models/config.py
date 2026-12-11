@@ -51,9 +51,11 @@ NORMALIZAR_LIMIARSCORE = True
 # ==============================================================================
 # Limiares e conclusão
 # ==============================================================================
-# False (PADRÃO): fronteiras da especificação, sem arredondamento:
-#   -2: CDF < ls/4 | -1: ls/4 <= CDF < ls/2 | 0: ls/2 <= CDF <= 1-ls/2
-#    1: 1-ls/2 < CDF <= 1-ls/4 | 2: CDF > 1-ls/4
+# False (PADRÃO): convenção do Enhanced ProBlock (consenso se CDF <= limDown ou
+# CDF >= limUp; inconclusivo se limDown < CDF < limUp), sem arredondamento:
+#   -2: CDF <= ls/4 | -1: ls/4 < CDF <= ls/2 | 0: ls/2 < CDF < 1-ls/2
+#    1: 1-ls/2 <= CDF < 1-ls/4 | 2: CDF >= 1-ls/4
+#   (com ls = 1, limDown = limUp = 0,5 e CDF = 0,5 é inconclusivo)
 # True: reproduz o código antigo: CDF e limiarScore arredondados a 4 casas,
 #   limiares arredondados a 2 casas (limDownEx = round(limDown/2, 2),
 #   limUpEx = round((1 + limUp)/2, 2)) e fronteiras com "<=":
@@ -74,10 +76,10 @@ LIMIARES_ENHANCED = {"Limiar 0": 0.8, "Limiar 1": 0.6, "Limiar 2": 0.4, "Limiar 
 # ==============================================================================
 # IC V4
 # ==============================================================================
-# N = nº de checadores de especialidade mínima (S = 1) que anulam um de
-# especialidade máxima (S = 5). N = 1 recupera o IC de contagem de votos.
-VALORES_N = (1.0, 1.25, 1.5, 2.0, 2.5, 3.0)
-N_REFERENCIA = 1.5          # = antigo v4_IC_080_120
+# Rs = nº de checadores de especialidade mínima (S = 1) que anulam um de
+# especialidade máxima (S = 5). Rs = 1 recupera o IC de contagem de votos.
+VALORES_RS = (1.0, 1.25, 1.5, 2.0, 2.5, 3.0)
+RS_REFERENCIA = 1.5          # = antigo v4_IC_080_120
 
 # ==============================================================================
 # Coerência (MME)
@@ -99,6 +101,9 @@ CHAVES_SEED = {
     "e1": 3,   # E1 — cenários manuais (determinística; reservado)
     "e2": 4,   # E2 — simulação aleatória de rodadas
     "e3": 5,   # E3 — verificação do Enhanced (determinística; reservado)
+    # Fluxo completo com limiares dinâmicos (votação dinâmica); sub-chaves = (repetição, fluxo),
+    # fluxo 0 = população de checadores, 1 = notícias (votos, confiança, especialidade, ordem de chamada)
+    "fluxo_completo_LD": 6,
 }
 
 
@@ -181,3 +186,23 @@ E2_N_RODADAS = 10_000
 E2_N_CHECADORES = 5
 E2_FAIXAS_IC = (0.0, 0.25, 0.5, 0.75, 1.0)            # [0; 0,25], (0,25; 0,5], ...
 E2_FAIXAS_COSCOREMEDIO = (0.0, 0.4, 0.5, 0.6, 1.0)    # [0; 0,4], (0,4; 0,5], ...
+
+# ==============================================================================
+# Fluxo completo com limiares dinâmicos (votação dinâmica)
+# ==============================================================================
+# População fixa de checadores; cada notícia começa com FC_GRUPO_INICIAL checadores
+# sorteados e, enquanto a conclusão for inconclusiva, chama mais um (sorteio uniforme
+# entre os que ainda não votaram), até concluir ou esgotar a população.
+FC_N_CHECADORES = 100
+FC_GRUPO_INICIAL = 5
+FC_N_NOTICIAS = 10_000
+FC_N_REPETICOES = 10            # repetições com população e notícias diferentes
+FC_REPETICAO_DETALHADA = 0      # repetição gravada em detalhe (notícias e evolução dos checadores)
+# Relógio do freqScore: notícias por mês e janela (meses) da média de avaliações
+FC_NOTICIAS_POR_MES = 250
+FC_JANELA_FREQ_MESES = 12
+FC_ACCSCORE_INICIAL = 0.5       # correctVote/totalVote antes do primeiro voto avaliado
+FC_ACCSCORE_ESCALA = 8          # accScore no expScore = 8 · correctVote/totalVote
+FC_INTERVALO_EVOLUCAO = 250     # a cada quantas notícias registrar o estado dos checadores
+# Modelos comparados: dinâmico (V4, RS_REFERENCIA) e os 4 limiares fixos do Enhanced
+FC_MODELOS_FIXOS = ("fixo_04_06", "fixo_03_07", "fixo_02_08", "fixo_01_09")   # Limiar 0, 1, 2, 3

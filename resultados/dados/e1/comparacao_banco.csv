@@ -1,4 +1,4 @@
-cenario,modelo_banco,N_equivalente,limiarScore_banco,limiarScore_recalculado,limiarScore_dif,conclusao_banco,conclusao_recalculada_legado,conclusao_recalculada_padrao,confere_legado,confere_padrao
+cenario,modelo_banco,Rs_equivalente,limiarScore_banco,limiarScore_recalculado,limiarScore_dif,conclusao_banco,conclusao_recalculada_legado,conclusao_recalculada_padrao,confere_legado,confere_padrao
 1001,fixo_01_09,,0.2,0.2,0,Conteúdo Sugestivamente Verídico,Conteúdo Sugestivamente Verídico,Conteúdo Sugestivamente Verídico,True,True
 1001,fixo_0225_0775,,0.45,0.45,0,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
 1001,fixo_02_08,,0.4,0.4,0,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True

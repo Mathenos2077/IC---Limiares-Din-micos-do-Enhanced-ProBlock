@@ -1,7 +1,7 @@
 """
 Catálogo dos modelos de limiar comparados nas simulações.
 
-- V4 (dinâmico): IC V4 com parâmetro N + SIFLC.  id = "v4_N<N>"  (ex.: "v4_N1.5")
+- V4 (dinâmico): IC V4 com parâmetro Rs + SIFLC.  id = "v4_Rs<Rs>"  (ex.: "v4_Rs1.5")
 - Fixo: limiarScore constante.                  id = nome antigo (ex.: "fixo_02_08")
 """
 from dataclasses import dataclass
@@ -16,36 +16,36 @@ from ic_data_models.modelo import siflc
 class Modelo:
     id: str
     tipo: str              # "v4" ou "fixo"
-    N: float | None = None
+    Rs: float | None = None
     ls: float | None = None
 
     @property
     def rotulo(self):
         """Nome para figuras e tabelas (decimal com vírgula)."""
         if self.tipo == "v4":
-            return f"V4 (N = {self.N:g})".replace(".", ",")
+            return f"V4 ($R_s$ = {self.Rs:g})".replace(".", ",")
         return f"Fixo (ls = {self.ls:g})".replace(".", ",")
 
 
-def id_v4(N):
-    return f"v4_N{N:g}"
+def id_v4(Rs):
+    return f"v4_Rs{Rs:g}"
 
 
-def modelo_v4(N):
-    return Modelo(id_v4(N), "v4", N=float(N))
+def modelo_v4(Rs):
+    return Modelo(id_v4(Rs), "v4", Rs=float(Rs))
 
 
 def modelos_fixos():
     return [Modelo(nome, "fixo", ls=ls) for nome, ls in config.LIMIARES_FIXOS.items()]
 
 
-def modelos_padrao(valores_N=None):
-    """V4 para cada N de ``config.VALORES_N`` seguidos dos fixos."""
-    return [modelo_v4(N) for N in (valores_N or config.VALORES_N)] + modelos_fixos()
+def modelos_padrao(valores_Rs=None):
+    """V4 para cada Rs de ``config.VALORES_RS`` seguidos dos fixos."""
+    return [modelo_v4(Rs) for Rs in (valores_Rs or config.VALORES_RS)] + modelos_fixos()
 
 
 def limiarScore_modelo(modelo, IC, coScoreMedio):
-    """limiarScore do modelo (o IC deve ter sido calculado com o N do modelo, se V4)."""
+    """limiarScore do modelo (o IC deve ter sido calculado com o Rs do modelo, se V4)."""
     if modelo.tipo == "fixo":
         return np.full(np.broadcast(np.asarray(IC), np.asarray(coScoreMedio)).shape, modelo.ls, dtype=float)
     return siflc.limiarScore(IC, coScoreMedio)

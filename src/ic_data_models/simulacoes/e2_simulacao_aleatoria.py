@@ -8,7 +8,7 @@ cada um como vetor de tamanho K):
     confidenceScore ~ inteiro U{1..3} → peso {0,9; 1,0; 1,1};  coScore ~ U(0, 1).
 Rodadas com desvio-padrão zero dos weightedVotes são descartadas e repostas.
 
-Modelos: V4 com N ∈ ``config.VALORES_N`` e fixos ``config.LIMIARES_FIXOS``; cada
+Modelos: V4 com Rs ∈ ``config.VALORES_RS`` e fixos ``config.LIMIARES_FIXOS``; cada
 rodada é concluída no modo padrão e no modo legado de limiares.
 
 Limitação: o coScore dos checadores é sorteado (não vem do SIFC + MME) e não há
@@ -80,7 +80,7 @@ def analisar(rod, modelos, saida):
         for m in modelos:
             rot = rod[f"rot_{modo}_{m.id}"]
             ls = rod[f"ls_{m.id}"]
-            lin = {"modo": modo, "modelo": m.id, "rotulo_modelo": m.rotulo, "tipo": m.tipo, "N": m.N, "ls_fixo": m.ls}
+            lin = {"modo": modo, "modelo": m.id, "rotulo_modelo": m.rotulo, "tipo": m.tipo, "Rs": m.Rs, "ls_fixo": m.ls}
             for r in ROTULOS:
                 lin[f"n_{r}"] = int((rot == r).sum())
             lin["n_conclusivas"] = int((rot != 0).sum())
@@ -102,9 +102,9 @@ def analisar(rod, modelos, saida):
                     "n_conclusividade_difere": int(((p != 0) != (l_ != 0)).sum())})
     salvar_csv(pd.DataFrame(leg), saida, "padrao_vs_legado")
 
-    # ---- por faixa de IC (N de referência) e de coScoreMedio -----------------
+    # ---- por faixa de IC (Rs de referência) e de coScoreMedio -----------------
     faixas = []
-    ic_ref = rod[f"IC_{id_v4(config.N_REFERENCIA)}"]
+    ic_ref = rod[f"IC_{id_v4(config.RS_REFERENCIA)}"]
     for var, valores, cortes in (("IC", ic_ref, config.E2_FAIXAS_IC),
                                  ("coScoreMedio", rod["coScoreMedio"], config.E2_FAIXAS_COSCOREMEDIO)):
         fx = _faixa(valores, cortes)
@@ -118,7 +118,7 @@ def analisar(rod, modelos, saida):
                                    "taxa_conclusao": s.mean() if len(s) else np.nan})
     salvar_csv(pd.DataFrame(faixas), saida, "faixas")
 
-    # ---- sensibilidade a N (em relação a N = 1) ------------------------------
+    # ---- sensibilidade a Rs (em relação a Rs = 1) ------------------------------
     sens = []
     base = id_v4(1.0)
     for modo in MODOS:
@@ -126,19 +126,19 @@ def analisar(rod, modelos, saida):
         for m in [m for m in modelos if m.tipo == "v4"]:
             r1 = rod[f"rot_{modo}_{m.id}"]
             c0, c1 = r0 != 0, r1 != 0
-            sens.append({"modo": modo, "N": m.N, "modelo": m.id,
+            sens.append({"modo": modo, "Rs": m.Rs, "modelo": m.id,
                          "n_muda_conclusividade": int((c0 != c1).sum()),
                          "pct_muda_conclusividade": 100 * (c0 != c1).mean(),
                          "n_conclusivo_para_inconclusivo": int((c0 & ~c1).sum()),
                          "n_inconclusivo_para_conclusivo": int((~c0 & c1).sum()),
                          "n_muda_rotulo": int((r0 != r1).sum()),
                          "pct_muda_rotulo": 100 * (r0 != r1).mean()})
-    salvar_csv(pd.DataFrame(sens), saida, "sensibilidade_N")
+    salvar_csv(pd.DataFrame(sens), saida, "sensibilidade_Rs")
 
     # ---- matrizes de confusão --------------------------------------------------
-    ref = id_v4(config.N_REFERENCIA)
+    ref = id_v4(config.RS_REFERENCIA)
     conf = []
-    for nome, outro in (("v4_vs_fixo04", "fixo_02_08"), ("v4_vs_N1", id_v4(1.0))):
+    for nome, outro in (("v4_vs_fixo04", "fixo_02_08"), ("v4_vs_Rs1", id_v4(1.0))):
         for modo in MODOS:
             tab = pd.crosstab(rod[f"rot_{modo}_{ref}"], rod[f"rot_{modo}_{outro}"]).reindex(
                 index=ROTULOS, columns=ROTULOS, fill_value=0)
@@ -152,7 +152,7 @@ def analisar(rod, modelos, saida):
     cor = []
     for m in [m for m in modelos if m.tipo == "v4"]:
         ls, icm = rod[f"ls_{m.id}"], rod[f"IC_{m.id}"]
-        cor.append({"modelo": m.id, "N": m.N,
+        cor.append({"modelo": m.id, "Rs": m.Rs,
                     "pearson_IC": pearsonr(ls, icm).statistic, "spearman_IC": spearmanr(ls, icm).statistic,
                     "pearson_coScoreMedio": pearsonr(ls, rod["coScoreMedio"]).statistic,
                     "spearman_coScoreMedio": spearmanr(ls, rod["coScoreMedio"]).statistic})
@@ -181,11 +181,11 @@ def executar(dir_base=None, n_rodadas=None, n_checadores=None):
     colunas = {}
     for m in modelos:
         if m.tipo == "v4":
-            icm = mic.calcular_ic(M["newsVote"], M["subjectScore"], N=m.N)
+            icm = mic.calcular_ic(M["newsVote"], M["subjectScore"], Rs=m.Rs)
             colunas[f"IC_{m.id}"] = icm
         else:
-            icm = colunas[f"IC_{id_v4(config.N_REFERENCIA)}"] if f"IC_{id_v4(config.N_REFERENCIA)}" in colunas \
-                else mic.calcular_ic(M["newsVote"], M["subjectScore"], N=config.N_REFERENCIA)
+            icm = colunas[f"IC_{id_v4(config.RS_REFERENCIA)}"] if f"IC_{id_v4(config.RS_REFERENCIA)}" in colunas \
+                else mic.calcular_ic(M["newsVote"], M["subjectScore"], Rs=config.RS_REFERENCIA)
         ls = limiarScore_modelo(m, icm, rod["coScoreMedio"].to_numpy())
         colunas[f"ls_{m.id}"] = ls
         arr = "numpy" if m.tipo == "v4" else "python"
@@ -198,10 +198,10 @@ def executar(dir_base=None, n_rodadas=None, n_checadores=None):
     taxas = analisar(rod, modelos, saida)
     p = taxas[taxas.modo == "padrao"].set_index("modelo")["taxa_conclusao"]
     salvar_metadados(saida, NOME, {
-        "n_rodadas": n_rod, "n_checadores": n_chec, "valores_N": config.VALORES_N,
-        "N_referencia": config.N_REFERENCIA, "fixos": config.LIMIARES_FIXOS,
+        "n_rodadas": n_rod, "n_checadores": n_chec, "valores_Rs": config.VALORES_RS,
+        "Rs_referencia": config.RS_REFERENCIA, "fixos": config.LIMIARES_FIXOS,
         "faixas_IC": config.E2_FAIXAS_IC, "faixas_coScoreMedio": config.E2_FAIXAS_COSCOREMEDIO,
-        "faixas_IC_calculadas_com_N": config.N_REFERENCIA,
+        "faixas_IC_calculadas_com_Rs": config.RS_REFERENCIA,
         "geracao": {
             "yrsScore": "inteiro U{1..3}", "orgScore": "inteiro U{1..5}", "freqScore": "U(0, 2)",
             "accScore": "U(0, 8)", "subjectScore": "U(1, 5)", "newsVote": "inteiro U{-2..2}",

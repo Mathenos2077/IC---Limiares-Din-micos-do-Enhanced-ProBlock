@@ -16,8 +16,13 @@ _ESCAPE = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r
            "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
 
 
+RS = "$R_s$"   # parâmetro do IC V4 nos rótulos (mathtext no matplotlib, math no LaTeX)
+
+
 def escapar(s):
-    return "".join(_ESCAPE.get(c, c) for c in str(s))
+    """Escapa texto para LaTeX, preservando o símbolo $R_s$ dos rótulos dos modelos."""
+    partes = str(s).split(RS)
+    return RS.join("".join(_ESCAPE.get(c, c) for c in p) for p in partes)
 
 
 def num(v, casas=4, pct=False):

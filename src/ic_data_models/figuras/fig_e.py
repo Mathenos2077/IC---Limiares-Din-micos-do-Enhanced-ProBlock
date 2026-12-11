@@ -1,8 +1,8 @@
 """
 Figuras do E1 e do E2:
-e1_ic_por_N, e2_conclusoes_por_modelo, e2_conclusao_por_faixa_ic,
-e2_conclusao_por_faixa_coScoreMedio, e2_sensibilidade_N,
-e2_matriz_confusao_v4_vs_fixo04, e2_matriz_confusao_v4_vs_N1.
+e1_ic_por_Rs, e2_conclusoes_por_modelo, e2_conclusao_por_faixa_ic,
+e2_conclusao_por_faixa_coScoreMedio, e2_sensibilidade_Rs,
+e2_matriz_confusao_v4_vs_fixo04, e2_matriz_confusao_v4_vs_Rs1.
 
 As figuras por faixa (e2_conclusao_por_faixa_ic e e2_conclusao_por_faixa_coScoreMedio)
 são gráficos de linhas: modelo dinâmico × Limiares 0–3 do Enhanced (sem o fixo 0,45).
@@ -28,26 +28,26 @@ def _pct(ax, eixo="y"):
     (ax.yaxis if eixo == "y" else ax.xaxis).set_major_formatter(f)
 
 
-def fig_e1_ic_por_N(dir_dados=None, dir_saida=None):
-    curva = ler_csv("e1", "curva_ic_N", dir_dados)
+def fig_e1_ic_por_Rs(dir_dados=None, dir_saida=None):
+    curva = ler_csv("e1", "curva_ic_Rs", dir_dados)
     res = ler_csv("e1", "resultados", dir_dados)
     res = res[res["tipo"] == "v4"]
     fig, ax = plt.subplots(figsize=(estilo.LARGURA, 3.4))
     for k, (cen, d) in enumerate(curva.groupby("cenario")):
         cor = estilo.CATEGORICA[k]
-        ax.plot(d["N"], d["IC"], color=cor, linewidth=1.8)
+        ax.plot(d["Rs"], d["IC"], color=cor, linewidth=1.8)
         p = res[res["cenario"] == cen]
-        ax.plot(p["N"], p["IC"], linestyle="none", marker=MARCADORES[k], color=cor, mec="#ffffff", mew=1.0,
+        ax.plot(p["Rs"], p["IC"], linestyle="none", marker=MARCADORES[k], color=cor, mec="#ffffff", mew=1.0,
                 markersize=7, label=f"#{cen}", clip_on=False, zorder=3)
         # o primeiro ponto de 1004 coincide com outros cenários (IC = 0): marcadores distintos resolvem
     ax.set_xlim(1, 3)
     ax.set_ylim(-0.02, 1)
-    ax.set_xticks(config.VALORES_N)
-    ax.set_xlabel("N")
+    ax.set_xticks(config.VALORES_RS)
+    ax.set_xlabel("$R_s$")
     ax.set_ylabel("IC")
     estilo.virgula(ax)
     ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), title="Cenário")
-    return estilo.salvar(fig, "e1_ic_por_N", dir_saida)
+    return estilo.salvar(fig, "e1_ic_por_Rs", dir_saida)
 
 
 def fig_e2_conclusoes(dir_dados=None, dir_saida=None):
@@ -97,8 +97,8 @@ def _fig_faixas_linhas(variavel, nome, rotulo_x, dir_dados=None, dir_saida=None)
     f = ler_csv("e2", "faixas", dir_dados)
     f = f[(f["variavel"] == variavel) & (f["modo"] == MODO)]
     faixas = list(dict.fromkeys(f["faixa"]))   # ordem de gravação = ordem das faixas
-    dinamico = id_v4(config.N_REFERENCIA)
-    serie = [(dinamico, f"Modelo dinâmico (N = {estilo.num(config.N_REFERENCIA)})",
+    dinamico = id_v4(config.RS_REFERENCIA)
+    serie = [(dinamico, f"Modelo dinâmico ($R_s$ = {estilo.num(config.RS_REFERENCIA)})",
               estilo.CATEGORICA[0], 3.0, "o", "-", 7, 3)]
     for (mid, rot), cor, mk in zip(LIMIARES_ENHANCED,
                                    [estilo.CATEGORICA[i] for i in (1, 2, 4, 5)], ["s", "^", "v", "D"]):
@@ -132,23 +132,23 @@ def fig_e2_faixas(dir_dados=None, dir_saida=None):
 
 
 def fig_e2_sensibilidade(dir_dados=None, dir_saida=None):
-    s = ler_csv("e2", "sensibilidade_N", dir_dados)
-    s = s[s["modo"] == MODO].sort_values("N")
+    s = ler_csv("e2", "sensibilidade_Rs", dir_dados)
+    s = s[s["modo"] == MODO].sort_values("Rs")
     fig, ax = plt.subplots(figsize=(estilo.LARGURA, 3.0))
     series = [("pct_muda_rotulo", "Mudam de rótulo"),
               ("pct_muda_conclusividade", "Mudam de conclusivo ↔ inconclusivo")]
     for k, (col, rot) in enumerate(series):
-        ax.plot(s["N"], s[col], color=estilo.CATEGORICA[k], marker=MARCADORES[k], mec="#ffffff", mew=1.0,
+        ax.plot(s["Rs"], s[col], color=estilo.CATEGORICA[k], marker=MARCADORES[k], mec="#ffffff", mew=1.0,
                 markersize=7, label=rot, clip_on=False, zorder=3)
     ax.set_xlim(1, 3)
-    ax.set_xticks(config.VALORES_N)
+    ax.set_xticks(config.VALORES_RS)
     ax.set_ylim(0, max(1.0, s["pct_muda_rotulo"].max() * 1.15))
-    ax.set_xlabel("N")
-    ax.set_ylabel("Rodadas alteradas\n(em relação a N = 1)")
+    ax.set_xlabel("$R_s$")
+    ax.set_ylabel("Rodadas alteradas\n(em relação a $R_s$ = 1)")
     estilo.virgula(ax, y=False)
     _pct(ax)
     ax.legend(loc="upper left")
-    return estilo.salvar(fig, "e2_sensibilidade_N", dir_saida)
+    return estilo.salvar(fig, "e2_sensibilidade_Rs", dir_saida)
 
 
 def _fig_confusao(comparacao, nome, rotulo_coluna, dir_dados, dir_saida):
@@ -170,7 +170,7 @@ def _fig_confusao(comparacao, nome, rotulo_coluna, dir_dados, dir_saida):
     ax.set_yticks(range(5))
     ax.set_yticklabels(rot, fontsize=estilo.FONTE - 2)
     ax.set_xlabel(rotulo_coluna)
-    ax.set_ylabel(modelo_v4(config.N_REFERENCIA).rotulo)
+    ax.set_ylabel(modelo_v4(config.RS_REFERENCIA).rotulo)
     ax.grid(False)
     for s in ax.spines.values():
         s.set_visible(False)
@@ -186,13 +186,13 @@ def fig_e2_confusao(dir_dados=None, dir_saida=None):
     fixo = [m for m in modelos_fixos() if m.id == "fixo_02_08"][0]
     return [
         _fig_confusao("v4_vs_fixo04", "e2_matriz_confusao_v4_vs_fixo04", fixo.rotulo, dir_dados, dir_saida),
-        _fig_confusao("v4_vs_N1", "e2_matriz_confusao_v4_vs_N1", modelo_v4(1.0).rotulo, dir_dados, dir_saida),
+        _fig_confusao("v4_vs_Rs1", "e2_matriz_confusao_v4_vs_Rs1", modelo_v4(1.0).rotulo, dir_dados, dir_saida),
     ]
 
 
 def gerar(dir_dados=None, dir_saida=None):
     estilo.aplicar()
-    return ([fig_e1_ic_por_N(dir_dados, dir_saida), fig_e2_conclusoes(dir_dados, dir_saida)]
+    return ([fig_e1_ic_por_Rs(dir_dados, dir_saida), fig_e2_conclusoes(dir_dados, dir_saida)]
             + fig_e2_faixas(dir_dados, dir_saida) + [fig_e2_sensibilidade(dir_dados, dir_saida)]
             + fig_e2_confusao(dir_dados, dir_saida))
 

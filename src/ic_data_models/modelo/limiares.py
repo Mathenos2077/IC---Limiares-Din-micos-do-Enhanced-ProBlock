@@ -3,11 +3,16 @@ Limiares dinâmicos e função de conclusão C(CDF, ls).
 
     limDown = ls/2,  limUp = 1 - ls/2,  limDownEx = ls/4,  limUpEx = 1 - ls/4
 
-             -2, 0 <= CDF < ls/4
-             -1, ls/4 <= CDF < ls/2
-    C =       0, ls/2 <= CDF <= 1 - ls/2
-              1, 1 - ls/2 < CDF <= 1 - ls/4
-              2, 1 - ls/4 < CDF <= 1
+             -2, CDF <= limDownEx
+             -1, limDownEx < CDF <= limDown
+    C =       0, limDown < CDF < limUp
+              1, limUp <= CDF < limUpEx
+              2, CDF >= limUpEx
+
+Convenção do Enhanced ProBlock: há consenso se CDF <= limDown ou CDF >= limUp
+(fronteiras incluídas no rótulo conclusivo) e inconclusão se limDown < CDF < limUp.
+Caso especial: com limDown = limUp (limiarScore = 1) e CDF = 0,5, o resultado é
+0 (inconclusivo), e não -1.
 
 ``config.MODO_LEGADO_LIMIARES = True`` reproduz o código antigo (ver ``config.py``).
 """
@@ -99,20 +104,25 @@ def concluir(cdf, ls, legado=None, arredondamento_ls="numpy"):
             [-2, -1, 0, 1], default=2)
     else:
         c = np.select(
-            [cdf < lim["limDownEx"], cdf < lim["limDown"], cdf <= lim["limUp"], cdf <= lim["limUpEx"]],
+            [cdf <= lim["limDownEx"], cdf <= lim["limDown"], cdf < lim["limUp"], cdf < lim["limUpEx"]],
             [-2, -1, 0, 1], default=2)
-    return int(c) if c.ndim == 0 else c.astype(int)
+        # limiarScore = 1: limDown = limUp = 0,5 e CDF = 0,5 fica inconclusivo
+        c = np.where((lim["limDown"] == lim["limUp"]) & (cdf == 0.5), 0, c)
+    return int(c) if np.ndim(c) == 0 else c.astype(int)
 
 
 def concluir_enhanced(cdf, ls):
     """
     Conclusão do Enhanced ProBlock (3 rótulos), em que limDownEx = limDown e limUpEx = limUp:
-    -2 se CDF < ls/2; 0 se ls/2 <= CDF <= 1 - ls/2; 2 se CDF > 1 - ls/2.
+    -2 se CDF <= ls/2; 2 se CDF >= 1 - ls/2; 0 caso contrário (ls/2 < CDF < 1 - ls/2).
+    Mesmo caso especial de ``concluir``: com ls = 1 e CDF = 0,5, o resultado é 0.
     """
     cdf = np.asarray(cdf, dtype=float)
     ls = np.asarray(ls, dtype=float)
-    c = np.select([cdf < ls / 2, cdf <= 1 - ls / 2], [-2, 0], default=2)
-    return int(c) if c.ndim == 0 else c.astype(int)
+    lim_down, lim_up = ls / 2, 1 - ls / 2
+    c = np.select([cdf <= lim_down, cdf >= lim_up], [-2, 2], default=0)
+    c = np.where((lim_down == lim_up) & (cdf == 0.5), 0, c)
+    return int(c) if np.ndim(c) == 0 else c.astype(int)
 
 
 def e_conclusivo(rotulo):

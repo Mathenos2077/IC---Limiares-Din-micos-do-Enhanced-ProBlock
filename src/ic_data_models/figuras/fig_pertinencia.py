@@ -84,16 +84,18 @@ def fig_funcao_conclusao(dir_saida=None, ls=0.6):
     """
     Função de conclusão C(CDF, limiarScore) como função degrau do CDF, para um
     limiarScore ilustrativo (só posiciona os limiares no eixo). Bolinhas cheias =
-    fronteira incluída; vazias = excluída (fronteiras da especificação).
+    fronteira incluída; vazias = excluída. Convenção do Enhanced ProBlock: a faixa
+    inconclusiva é aberta nas duas pontas; −1 e +1 são fechados na ponta voltada
+    para o centro (limDown e limUp); −2 e +2 são fechados em limDownEx e limUpEx.
     """
     L = {k: float(v) for k, v in limiares.calcular_limiares(ls, legado=False).items()}
     # (início, fim, conclusão, início fechado?, fim fechado?)
     intervalos = [
-        (0.0, L["limDownEx"], -2, True, False),
-        (L["limDownEx"], L["limDown"], -1, True, False),
-        (L["limDown"], L["limUp"], 0, True, True),
-        (L["limUp"], L["limUpEx"], 1, False, True),
-        (L["limUpEx"], 1.0, 2, False, True),
+        (0.0, L["limDownEx"], -2, True, True),          # CDF <= limDownEx
+        (L["limDownEx"], L["limDown"], -1, False, True),  # limDownEx < CDF <= limDown
+        (L["limDown"], L["limUp"], 0, False, False),     # limDown < CDF < limUp
+        (L["limUp"], L["limUpEx"], 1, True, False),      # limUp <= CDF < limUpEx
+        (L["limUpEx"], 1.0, 2, True, True),              # CDF >= limUpEx
     ]
     # Paleta das conclusões; o cinza do inconclusivo é escurecido para ser visível como linha
     cores = {**estilo.CORES_CONCLUSAO, 0: "#8c8c8c"}

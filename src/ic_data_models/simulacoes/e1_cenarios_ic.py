@@ -3,8 +3,8 @@ E1 — Cenários manuais do IC (#1001–#1006).
 
 Fonte: ``dados_entrada/e1_checadores.csv`` (extraído do banco antigo por
 ``extrair_cenarios_e1.py``). Para cada cenário: weightedVotes, CDF, coScoreMedio,
-IC, limiarScore e conclusão para N ∈ ``config.VALORES_N`` e para os modelos fixos,
-no modo padrão e no modo legado de limiares. Também registra a curva IC × N e
+IC, limiarScore e conclusão para Rs ∈ ``config.VALORES_RS`` e para os modelos fixos,
+no modo padrão e no modo legado de limiares. Também registra a curva IC × Rs e
 confere a consistência entre banco, código e apresentação ("Índice de Convicção (V4)").
 
 Determinística (não usa números aleatórios).
@@ -25,7 +25,7 @@ from ic_data_models.modelo.modelos import limiarScore_modelo, modelos_padrao
 from ic_data_models.simulacoes._io import dir_simulacao, salvar_csv, salvar_metadados
 
 NOME = "e1"
-GRADE_N = np.round(np.arange(1.0, 3.0001, 0.025), 6)
+GRADE_RS = np.round(np.arange(1.0, 3.0001, 0.025), 6)
 
 
 def carregar_entradas(dir_entradas=None):
@@ -36,8 +36,8 @@ def carregar_entradas(dir_entradas=None):
             pd.read_csv(d / "e1_apresentacao.csv", encoding="utf-8"))
 
 
-def _N_do_nome_antigo(nome):
-    """'v4_IC_080_120' → N = 1,2/0,8 = 1,5; 'nao_podado_v3' → 1."""
+def _Rs_do_nome_antigo(nome):
+    """'v4_IC_080_120' → Rs = 1,2/0,8 = 1,5; 'nao_podado_v3' → 1."""
     if nome == "nao_podado_v3":
         return 1.0
     m = re.fullmatch(r"v4_IC_(\d{3})_(\d{3})", nome)
@@ -70,21 +70,21 @@ def executar(dir_base=None, dir_entradas=None):
     for cen, g in checadores.groupby("cenario", sort=True):
         r = avaliar_cenario(g)
         for m in modelos:
-            IC = mic.calcular_ic(r["newsVotes"], r["subjectScores"], N=m.N) if m.tipo == "v4" \
-                else mic.calcular_ic(r["newsVotes"], r["subjectScores"], N=config.N_REFERENCIA)
+            IC = mic.calcular_ic(r["newsVotes"], r["subjectScores"], Rs=m.Rs) if m.tipo == "v4" \
+                else mic.calcular_ic(r["newsVotes"], r["subjectScores"], Rs=config.RS_REFERENCIA)
             ls = float(limiarScore_modelo(m, IC, r["coScoreMedio"]))
             arr = "numpy" if m.tipo == "v4" else "python"
             linhas.append({
-                "cenario": cen, "modelo": m.id, "tipo": m.tipo, "N": m.N, "rotulo_modelo": m.rotulo,
+                "cenario": cen, "modelo": m.id, "tipo": m.tipo, "Rs": m.Rs, "rotulo_modelo": m.rotulo,
                 "n_checadores": r["n_checadores"], "cdf": r["cdf"], "coScoreMedio": r["coScoreMedio"],
                 "IC": IC if m.tipo == "v4" else np.nan, "limiarScore": ls,
                 **{k: float(v) for k, v in limiares.calcular_limiares(ls, legado=False).items()},
                 "conclusao": limiares.concluir(r["cdf"], ls, legado=False),
                 "conclusao_legado": limiares.concluir(r["cdf"], ls, legado=True, arredondamento_ls=arr),
             })
-        for N in GRADE_N:
-            curva.append({"cenario": cen, "N": N,
-                          "IC": mic.calcular_ic(r["newsVotes"], r["subjectScores"], N=N)})
+        for Rs in GRADE_RS:
+            curva.append({"cenario": cen, "Rs": Rs,
+                          "IC": mic.calcular_ic(r["newsVotes"], r["subjectScores"], Rs=Rs)})
 
         # ---- verificações de consistência -------------------------------------
         b = aval_banco.set_index("cenario").loc[cen]
@@ -103,25 +103,25 @@ def executar(dir_base=None, dir_entradas=None):
             "cdf": r["cdf"], "cdf_banco": b["cdf_banco"], "cdf_apresentacao": a["cdf_apresentacao"],
             "cdf_confere_banco": bool(round(r["cdf"], 4) == b["cdf_banco"]),
             "cdf_confere_apresentacao": bool(round(r["cdf"], 2) == a["cdf_apresentacao"]),
-            "IC_N1": mic.calcular_ic(v, s, N=1), "IC_banco": b["IC_banco"],
-            "IC_N1_confere_banco": bool(round(mic.calcular_ic(v, s, N=1), 4) == b["IC_banco"]),
+            "IC_Rs1": mic.calcular_ic(v, s, Rs=1), "IC_banco": b["IC_banco"],
+            "IC_Rs1_confere_banco": bool(round(mic.calcular_ic(v, s, Rs=1), 4) == b["IC_banco"]),
             "coScoreMedio": r["coScoreMedio"], "coScoreMedio_banco": b["coScoreMedio_banco"],
             "conclusao_apresentacao": a["conclusao_apresentacao"],
         })
 
         # ---- comparação com as conclusões gravadas no banco ------------------
         for row in interp_banco[interp_banco["cenario"] == cen].itertuples():
-            N = _N_do_nome_antigo(row.modelo_banco)
-            if N is not None:
-                IC = mic.calcular_ic(v, s, N=N)
-                ls_novo = float(limiarScore_modelo(modelos_padrao([N])[0], IC, r["coScoreMedio"]))
+            Rs = _Rs_do_nome_antigo(row.modelo_banco)
+            if Rs is not None:
+                IC = mic.calcular_ic(v, s, Rs=Rs)
+                ls_novo = float(limiarScore_modelo(modelos_padrao([Rs])[0], IC, r["coScoreMedio"]))
                 arr = "numpy"
             elif row.modelo_banco in config.LIMIARES_FIXOS:
                 ls_novo, arr = config.LIMIARES_FIXOS[row.modelo_banco], "python"
             else:
                 continue   # modelos de 3 entradas (podado_v1) fora do escopo
             comp.append({
-                "cenario": cen, "modelo_banco": row.modelo_banco, "N_equivalente": N,
+                "cenario": cen, "modelo_banco": row.modelo_banco, "Rs_equivalente": Rs,
                 "limiarScore_banco": row.limiarScore_banco, "limiarScore_recalculado": ls_novo,
                 "limiarScore_dif": ls_novo - row.limiarScore_banco,
                 "conclusao_banco": row.conclusao_banco,
@@ -136,7 +136,7 @@ def executar(dir_base=None, dir_entradas=None):
     comp["confere_legado"] = comp["conclusao_banco"] == comp["conclusao_recalculada_legado"]
     comp["confere_padrao"] = comp["conclusao_banco"] == comp["conclusao_recalculada_padrao"]
     salvar_csv(res, saida, "resultados")
-    salvar_csv(pd.DataFrame(curva), saida, "curva_ic_N")
+    salvar_csv(pd.DataFrame(curva), saida, "curva_ic_Rs")
     salvar_csv(pd.DataFrame(verif), saida, "verificacao")
     salvar_csv(comp, saida, "comparacao_banco")
 
@@ -146,8 +146,8 @@ def executar(dir_base=None, dir_entradas=None):
         "comparacao_banco_max_dif_limiarScore": float(comp["limiarScore_dif"].abs().max()),
     }
     salvar_metadados(saida, NOME, {"cenarios": sorted(checadores["cenario"].unique().tolist()),
-                                   "valores_N": config.VALORES_N, "fixos": config.LIMIARES_FIXOS,
-                                   "grade_N": [float(GRADE_N[0]), float(GRADE_N[-1]), 0.025],
+                                   "valores_Rs": config.VALORES_RS, "fixos": config.LIMIARES_FIXOS,
+                                   "grade_Rs": [float(GRADE_RS[0]), float(GRADE_RS[-1]), 0.025],
                                    "fonte": "dados_entrada/e1_checadores.csv (banco antigo)"},
                      resumo=resumo, seed="não usa números aleatórios")
     return saida

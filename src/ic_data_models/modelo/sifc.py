@@ -74,7 +74,7 @@ def coScoreAv(accuracyLevel, confidenceScore, normalizar=None, metodo=None, n_po
     z = s.inferir(accuracyLevel, confidenceScore)
     normalizar = config.NORMALIZAR_COSCOREAV if normalizar is None else normalizar
     if normalizar:
-        return (z - zmin) / (zmax - zmin)
+        return np.clip((z - zmin) / (zmax - zmin), 0.0, 1.0)   # garante [0, 1] após a normalização mín-máx
     return z
 
 

@@ -25,54 +25,54 @@ def test_cruzamento_em_meio():
 # IC V4
 # ----------------------------------------------------------------------------
 @pytest.mark.parametrize("k, esperado", [(1, 0.98), (2, 0.92), (3, 0.83), (4, 0.72)])
-def test_ic_contagem_N1(k, esperado):
+def test_ic_contagem_Rs1(k, esperado):
     votos = [2] * 10 + [-2] * k
-    S = np.random.default_rng(0).uniform(1, 5, len(votos))   # S é irrelevante com N = 1
-    assert ic.calcular_ic(votos, S, N=1) == pytest.approx(esperado, abs=5e-3)
+    S = np.random.default_rng(0).uniform(1, 5, len(votos))   # S é irrelevante com Rs = 1
+    assert ic.calcular_ic(votos, S, Rs=1) == pytest.approx(esperado, abs=5e-3)
     assert ic.calcular_ic_contagem([k, 0, 0, 0, 10]) == pytest.approx(esperado, abs=5e-3)
 
 
-@pytest.mark.parametrize("N", [2, 3])
-def test_anulacao(N):
-    votos = [2] + [-2] * N
-    S = [5] + [1] * N
-    assert ic.calcular_ic(votos, S, N=N) == pytest.approx(0.0, abs=1e-12)
+@pytest.mark.parametrize("Rs", [2, 3])
+def test_anulacao(Rs):
+    votos = [2] + [-2] * Rs
+    S = [5] + [1] * Rs
+    assert ic.calcular_ic(votos, S, Rs=Rs) == pytest.approx(0.0, abs=1e-12)
 
 
 def test_Ps():
-    assert ic.Ps_de_N(1) == 0
-    assert ic.Ps_de_N(3) == pytest.approx(0.5)
-    assert ic.ab_de_N(1.5) == pytest.approx((0.8, 1.2))        # = v4_IC_080_120
-    assert ic.N_de_ab(0.8, 1.2) == pytest.approx(1.5)
+    assert ic.Ps_de_Rs(1) == 0
+    assert ic.Ps_de_Rs(3) == pytest.approx(0.5)
+    assert ic.ab_de_Rs(1.5) == pytest.approx((0.8, 1.2))        # = v4_IC_080_120
+    assert ic.Rs_de_ab(0.8, 1.2) == pytest.approx(1.5)
 
 
-def test_ic_por_ab_igual_por_N():
+def test_ic_por_ab_igual_por_Rs():
     rng = np.random.default_rng(1)
     v = rng.integers(-2, 3, (50, 5))
     S = rng.uniform(1, 5, (50, 5))
-    np.testing.assert_allclose(ic.calcular_ic(v, S, a=0.5, b=1.5), ic.calcular_ic(v, S, N=3))
+    np.testing.assert_allclose(ic.calcular_ic(v, S, a=0.5, b=1.5), ic.calcular_ic(v, S, Rs=3))
 
 
-def test_ic_N1_igual_contagem_lote():
+def test_ic_Rs1_igual_contagem_lote():
     rng = np.random.default_rng(2)
     v = rng.integers(-2, 3, (200, 5))
     S = rng.uniform(1, 5, (200, 5))
     contagens = np.stack([(v == r).sum(axis=1) for r in (-2, -1, 0, 1, 2)], axis=1)
-    np.testing.assert_allclose(ic.calcular_ic(v, S, N=1), ic.calcular_ic_contagem(contagens))
+    np.testing.assert_allclose(ic.calcular_ic(v, S, Rs=1), ic.calcular_ic_contagem(contagens))
 
 
 def test_ic_zero_sem_votos_nao_nulos():
     # Σ Q² = 0 não ocorre com S >= 1; mas votos todos 0 dão IC = 0
-    assert ic.calcular_ic([0, 0, 0], [5, 1, 3], N=2) == 0
+    assert ic.calcular_ic([0, 0, 0], [5, 1, 3], Rs=2) == 0
 
 
 def test_ic_parametros_invalidos():
     with pytest.raises(ValueError):
-        ic.calcular_ic([2], [5], N=2, a=0.5, b=1.5)
+        ic.calcular_ic([2], [5], Rs=2, a=0.5, b=1.5)
     with pytest.raises(ValueError):
         ic.calcular_ic([2], [5])
     with pytest.raises(ValueError):
-        ic.Ps_de_N(0.5)
+        ic.Ps_de_Rs(0.5)
 
 
 # ----------------------------------------------------------------------------
@@ -153,7 +153,9 @@ def test_ordem_limiares(legado):
 
 def test_fronteiras_especificacao():
     ls = 0.4   # limDownEx 0,1; limDown 0,2; limUp 0,8; limUpEx 0,9
-    casos = {0.0: -2, 0.0999: -2, 0.1: -1, 0.1999: -1, 0.2: 0, 0.8: 0, 0.8001: 1, 0.9: 1, 0.9001: 2, 1.0: 2}
+    # convenção do Enhanced ProBlock: fronteiras pertencem ao rótulo conclusivo
+    casos = {0.0: -2, 0.0999: -2, 0.1: -2, 0.1999: -1, 0.2: -1, 0.2001: 0, 0.7999: 0, 0.8: 1, 0.8999: 1,
+             0.9: 2, 1.0: 2}
     for c, esperado in casos.items():
         assert limiares.concluir(c, ls, legado=False) == esperado, c
 

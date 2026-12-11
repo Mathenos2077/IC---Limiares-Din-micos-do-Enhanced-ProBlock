@@ -17,7 +17,7 @@ coScore (histórico do checador); `coScoreTotal` → coScoreMedio (grupo).
 
 | Arquivo | O que era | Por que foi depreciado | Substituído por |
 |---|---|---|---|
-| `ic_calculo.py` | IC por contagem de votos (`getIC(quantidadeAval)`) | Caso particular do IC V4 com N = 1 | `modelo/ic.py` (`calcular_ic(..., N=1)`) |
+| `ic_calculo.py` | IC por contagem de votos (`getIC(quantidadeAval)`) | Caso particular do IC V4 com R<sub>s</sub> = 1 | `modelo/ic.py` (`calcular_ic(..., Rs=1)`) |
 | `ic_calculo_testes.py` | Arquivo vazio | Sem conteúdo | — |
 | `func_ic_3var.py`, `func_ic_5var.py` | Gráficos das funções de pertinência do IC (3 e 5 conjuntos) | O IC atual tem 3 conjuntos e os gráficos são gerados por `figuras/` | `figuras/fig_pertinencia.py` |
 | `ic_func_pert.png` | Figura antiga das funções de pertinência do IC | Figura antiga | `resultados/figuras/fp_ic.*` |
@@ -73,7 +73,7 @@ foi movido para `modelo/sifc.py` e reescrito.
 
 | Arquivo | O que era | Por que foi depreciado | Substituído por |
 |---|---|---|---|
-| `limiarScore_nao_podado_v3.py` | SIFLC de 2 entradas, 15 regras | Idêntico a `limiarScore_v4.py` (só muda o nome da função); com o IC de contagem equivale ao V4 com N = 1 | `modelo/siflc.py` |
+| `limiarScore_nao_podado_v3.py` | SIFLC de 2 entradas, 15 regras | Idêntico a `limiarScore_v4.py` (só muda o nome da função); com o IC de contagem equivale ao V4 com R<sub>s</sub> = 1 | `modelo/siflc.py` |
 
 ## Simulações — `simulacoes/`
 
@@ -105,7 +105,7 @@ foi movido para `modelo/sifc.py` e reescrito.
 
 | Arquivo | O que era | Por que foi depreciado | Substituído por |
 |---|---|---|---|
-| `fig_e2_faixas_barras.py` | `_fig_faixas`: barras agrupadas da taxa de conclusão por faixa de IC e de coScoreMedio (V4 N = 1,5 + os 5 fixos), retirada de `figuras/fig_e.py` | Difícil de ler no relatório | `figuras/fig_e.py` (`_fig_faixas_linhas`: linhas, dinâmico × Limiares 0–3) |
+| `fig_e2_faixas_barras.py` | `_fig_faixas`: barras agrupadas da taxa de conclusão por faixa de IC e de coScoreMedio (V4 R<sub>s</sub> = 1,5 + os 5 fixos), retirada de `figuras/fig_e.py` | Difícil de ler no relatório | `figuras/fig_e.py` (`_fig_faixas_linhas`: linhas, dinâmico × Limiares 0–3) |
 
 ## `new_deprecated/`
 

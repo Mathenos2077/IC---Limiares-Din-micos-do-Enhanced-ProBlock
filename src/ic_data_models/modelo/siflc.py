@@ -17,6 +17,8 @@ z*(0,75; 0,50) ≈ 0,669 (bruto) e ≈ 0,7188 (normalizado).
 """
 from functools import lru_cache
 
+import numpy as np
+
 from ic_data_models import config
 from ic_data_models.modelo.mamdani import SistemaMamdani
 
@@ -53,5 +55,5 @@ def limiarScore(IC, coScoreMedio, normalizar=None, metodo=None, n_pontos=None):
     z = s.inferir(IC, coScoreMedio)
     normalizar = config.NORMALIZAR_LIMIARSCORE if normalizar is None else normalizar
     if normalizar:
-        return (z - z00) / (z11 - z00)
+        return np.clip((z - z00) / (z11 - z00), 0.0, 1.0)   # garante [0, 1] após a normalização mín-máx
     return z

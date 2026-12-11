@@ -8,6 +8,7 @@ import pandas as pd
 from ic_data_models import config
 from ic_data_models.modelo.limiares import ROTULOS_CURTOS
 from ic_data_models.modelo.modelos import id_v4, modelo_v4, modelos_fixos, modelos_padrao
+from ic_data_models.simulacoes import fluxo_completo_ld as fc
 from ic_data_models.simulacoes._io import ler_csv
 from ic_data_models.tabelas._latex import escapar, inteiro, num, salvar, tabular
 
@@ -90,31 +91,31 @@ def tab_siflc(dd, ds):
 def tab_e1(dd, ds):
     r = ler_csv("e1", "resultados", dd)
     v4 = r[r["tipo"] == "v4"]
-    Ns = sorted(v4["N"].unique())
+    valores_rs = sorted(v4["Rs"].unique())
     base = r.drop_duplicates("cenario").set_index("cenario")
-    # IC por N
+    # IC por Rs
     linhas, bruto = [], []
     for cen, g in v4.groupby("cenario"):
-        g = g.set_index("N")
+        g = g.set_index("Rs")
         linhas.append([f"\\#{cen}", str(int(base.loc[cen, "n_checadores"])), num(base.loc[cen, "cdf"], 4),
-                       num(base.loc[cen, "coScoreMedio"], 2)] + [num(g.loc[N, "IC"], 4) for N in Ns])
+                       num(base.loc[cen, "coScoreMedio"], 2)] + [num(g.loc[Rs, "IC"], 4) for Rs in valores_rs])
         bruto.append([cen, base.loc[cen, "n_checadores"], base.loc[cen, "cdf"], base.loc[cen, "coScoreMedio"]]
-                     + [g.loc[N, "IC"] for N in Ns])
-    cab = [["Cenário", "Checadores", "CDF", "coScoreMedio", rf"\multicolumn{{{len(Ns)}}}{{c}}{{IC}}"],
-           ["", "", "", ""] + [f"$N = {num(N, 2).rstrip('0').rstrip(',').replace(',', '{,}')}$" for N in Ns]]
+                     + [g.loc[Rs, "IC"] for Rs in valores_rs])
+    cab = [["Cenário", "Checadores", "CDF", "coScoreMedio", rf"\multicolumn{{{len(valores_rs)}}}{{c}}{{IC}}"],
+           ["", "", "", ""] + [f"$R_s = {num(Rs, 2).rstrip('0').rstrip(',').replace(',', '{,}')}$" for Rs in valores_rs]]
     a = salvar(pd.DataFrame(bruto, columns=["cenario", "n_checadores", "cdf", "coScoreMedio"] +
-                            [f"IC_N{N:g}" for N in Ns]),
-               tabular(linhas, cab, "lrrr" + "r" * len(Ns), cmidrules=[(5, 4 + len(Ns))]), "e1_ic", ds)
-    # limiarScore e conclusão por N
+                            [f"IC_Rs{Rs:g}" for Rs in valores_rs]),
+               tabular(linhas, cab, "lrrr" + "r" * len(valores_rs), cmidrules=[(5, 4 + len(valores_rs))]), "e1_ic", ds)
+    # limiarScore e conclusão por Rs
     linhas, bruto = [], []
     for cen, g in v4.groupby("cenario"):
-        g = g.set_index("N")
-        linhas.append([f"\\#{cen}"] + [f"{num(g.loc[N, 'limiarScore'], 3)} ({SIGLAS[int(g.loc[N, 'conclusao'])]})"
-                                       for N in Ns])
-        bruto.append([cen] + [g.loc[N, "limiarScore"] for N in Ns] + [SIGLAS[int(g.loc[N, "conclusao"])] for N in Ns])
-    cab = ["Cenário"] + [f"$N = {num(N, 2).rstrip('0').rstrip(',').replace(',', '{,}')}$" for N in Ns]
-    b = salvar(pd.DataFrame(bruto, columns=["cenario"] + [f"ls_N{N:g}" for N in Ns] + [f"conclusao_N{N:g}" for N in Ns]),
-               tabular(linhas, cab, "l" + "r" * len(Ns), ["limiarScore (conclusão). " + NOTA_SIGLAS]),
+        g = g.set_index("Rs")
+        linhas.append([f"\\#{cen}"] + [f"{num(g.loc[Rs, 'limiarScore'], 3)} ({SIGLAS[int(g.loc[Rs, 'conclusao'])]})"
+                                       for Rs in valores_rs])
+        bruto.append([cen] + [g.loc[Rs, "limiarScore"] for Rs in valores_rs] + [SIGLAS[int(g.loc[Rs, "conclusao"])] for Rs in valores_rs])
+    cab = ["Cenário"] + [f"$R_s = {num(Rs, 2).rstrip('0').rstrip(',').replace(',', '{,}')}$" for Rs in valores_rs]
+    b = salvar(pd.DataFrame(bruto, columns=["cenario"] + [f"ls_Rs{Rs:g}" for Rs in valores_rs] + [f"conclusao_Rs{Rs:g}" for Rs in valores_rs]),
+               tabular(linhas, cab, "l" + "r" * len(valores_rs), ["limiarScore (conclusão). " + NOTA_SIGLAS]),
                "e1_limiarScore", ds)
     # fixos
     fixos = sorted(modelos_fixos(), key=lambda m: m.ls)
@@ -151,7 +152,7 @@ def tab_e2(dd, ds):
 
     f = ler_csv("e2", "faixas", dd)
     f = f[f["modo"] == "padrao"]
-    serie = [modelo_v4(N) for N in (1.0, config.N_REFERENCIA, 3.0)] + sorted(modelos_fixos(), key=lambda m: m.ls)
+    serie = [modelo_v4(Rs) for Rs in (1.0, config.RS_REFERENCIA, 3.0)] + sorted(modelos_fixos(), key=lambda m: m.ls)
     saidas = [a]
     for var, nome in (("IC", "e2_faixas_ic"), ("coScoreMedio", "e2_faixas_coScoreMedio")):
         fv = f[f["variavel"] == var]
@@ -162,28 +163,28 @@ def tab_e2(dd, ds):
             linhas.append([escapar(fx), inteiro(g["n_rodadas"].iloc[0])]
                           + [num(100 * g.loc[m.id, "taxa_conclusao"], 1) for m in serie])
         cab = [("Faixa de IC" if var == "IC" else "Faixa de coScoreMedio"), "Rodadas"] + [_rot(m) for m in serie]
-        nota = [f"Taxa de conclusão (%) no modo padrão. Faixas de IC calculadas com N = {config.N_REFERENCIA:g}."]
+        nota = [f"Taxa de conclusão (%) no modo padrão. Faixas de IC calculadas com R_s = {config.RS_REFERENCIA:g}."]
         saidas.append(salvar(fv, tabular(linhas, cab, "lr" + "r" * len(serie), nota), nome, ds))
 
-    s = ler_csv("e2", "sensibilidade_N", dd)
-    sp = s[s["modo"] == "padrao"].set_index("N")
-    sl = s[s["modo"] == "legado"].set_index("N")
+    s = ler_csv("e2", "sensibilidade_Rs", dd)
+    sp = s[s["modo"] == "padrao"].set_index("Rs")
+    sl = s[s["modo"] == "legado"].set_index("Rs")
     linhas = []
-    for N in sorted(sp.index):
-        r = sp.loc[N]
-        linhas.append([num(N, 2).rstrip("0").rstrip(","), inteiro(r["n_muda_conclusividade"]),
+    for Rs in sorted(sp.index):
+        r = sp.loc[Rs]
+        linhas.append([num(Rs, 2).rstrip("0").rstrip(","), inteiro(r["n_muda_conclusividade"]),
                        num(r["pct_muda_conclusividade"], 2), inteiro(r["n_conclusivo_para_inconclusivo"]),
                        inteiro(r["n_inconclusivo_para_conclusivo"]), inteiro(r["n_muda_rotulo"]),
-                       num(r["pct_muda_rotulo"], 2), num(sl.loc[N, "pct_muda_conclusividade"], 2)])
-    cab = ["$N$", "Muda concl.", "\\%", "Concl. → inconcl.", "Inconcl. → concl.", "Muda rótulo", "\\%",
+                       num(r["pct_muda_rotulo"], 2), num(sl.loc[Rs, "pct_muda_conclusividade"], 2)])
+    cab = ["$R_s$", "Muda concl.", "\\%", "Concl. → inconcl.", "Inconcl. → concl.", "Muda rótulo", "\\%",
            "\\% muda concl. (legado)"]
-    saidas.append(salvar(s, tabular(linhas, cab, "r" * 8, ["Mudanças em relação a N = 1 (modo padrão, "
-                                                             "exceto a última coluna)."]), "e2_sensibilidade_N", ds))
+    saidas.append(salvar(s, tabular(linhas, cab, "r" * 8, ["Mudanças em relação a R_s = 1 (modo padrão, "
+                                                             "exceto a última coluna)."]), "e2_sensibilidade_Rs", ds))
 
     c = ler_csv("e2", "correlacoes", dd)
-    linhas = [[num(r.N, 2).rstrip("0").rstrip(","), num(r.pearson_IC, 3), num(r.spearman_IC, 3),
+    linhas = [[num(r.Rs, 2).rstrip("0").rstrip(","), num(r.pearson_IC, 3), num(r.spearman_IC, 3),
                num(r.pearson_coScoreMedio, 3), num(r.spearman_coScoreMedio, 3)] for r in c.itertuples()]
-    cab = [["$N$", r"\multicolumn{2}{c}{limiarScore × IC}", r"\multicolumn{2}{c}{limiarScore × coScoreMedio}"],
+    cab = [["$R_s$", r"\multicolumn{2}{c}{limiarScore × IC}", r"\multicolumn{2}{c}{limiarScore × coScoreMedio}"],
            ["", "Pearson", "Spearman", "Pearson", "Spearman"]]
     saidas.append(salvar(c, tabular(linhas, cab, "rrrrr", cmidrules=[(2, 3), (4, 5)]), "e2_correlacoes", ds))
     return saidas
@@ -203,6 +204,36 @@ def tab_e3(dd, ds):
     return salvar(r, tabular(linhas, cab, "llr" + "c" * len(nomes) + "l"), "e3_enhanced", ds)
 
 
+# ---------------------------------------------------------------------------- Fluxo completo (LD)
+def tab_fluxo(dd, ds):
+    """Resumo por modelo: média entre repetições (desvio-padrão entre repetições entre parênteses)."""
+    r = ler_csv(fc.NOME, "resumo_repeticoes", dd)
+    n_rep = r["repeticao"].nunique()
+    linhas, brutas = [], []
+    for m in fc.modelos_fluxo():
+        g = r[r["modelo"] == m.id]
+        med, dp = g.mean(numeric_only=True), g.std(numeric_only=True, ddof=1)
+
+        def md(col, casas, escala=1.0):
+            s = num(escala * med[col], casas)
+            return s + (f" ({num(escala * dp[col], casas)})" if n_rep > 1 else "")
+
+        linhas.append([escapar(fc.rotulo_modelo(m)), md("taxa_conclusao_grupo_inicial", 1, 100),
+                       md("n_checadores_media", 2), num(med["n_checadores_mediana"], 1),
+                       num(med["n_checadores_p95"], 1), inteiro(g["n_checadores_max"].max()),
+                       num(100 * med["taxa_esgotamento"], 2), num(med["accScore_final_media"], 2),
+                       num(med["coScore_final_media"], 3)])
+        brutas.append({"modelo": m.id, "rotulo": fc.rotulo_modelo(m), "repeticoes": n_rep,
+                       **{f"{c}_media": med[c] for c in med.index if c != "repeticao"},
+                       **{f"{c}_dp": dp[c] for c in ("taxa_conclusao_grupo_inicial", "n_checadores_media",
+                                                     "taxa_esgotamento")}})
+    cab = ["Modelo", f"Concl. com {config.FC_GRUPO_INICIAL} (\\%)", "Checadores (média)", "Mediana", "P95",
+           "Máx.", "Esgotou (\\%)", "accScore final", "coScore final"]
+    nota = [f"Média de {n_rep} repetições de {inteiro(r['n_noticias'].iloc[0])} notícias "
+            "(desvio-padrão entre repetições entre parênteses); máximo = maior valor entre as repetições."]
+    return salvar(pd.DataFrame(brutas), tabular(linhas, cab, "l" + "r" * 8, nota), "fluxo_resumo", ds)
+
+
 def gerar(dir_dados=None, dir_saida=None):
     a = [tab_sifc_pontos(dir_dados, dir_saida)]
     a += tab_s1(dir_dados, dir_saida)
@@ -210,6 +241,7 @@ def gerar(dir_dados=None, dir_saida=None):
     a += tab_e1(dir_dados, dir_saida)
     a += tab_e2(dir_dados, dir_saida)
     a.append(tab_e3(dir_dados, dir_saida))
+    a.append(tab_fluxo(dir_dados, dir_saida))
     return a
 
 
