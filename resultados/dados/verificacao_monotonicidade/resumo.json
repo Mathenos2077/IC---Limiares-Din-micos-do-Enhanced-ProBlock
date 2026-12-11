@@ -1,0 +1,13 @@
+{
+  "n_rodadas": 10000,
+  "modelo": "v4_Rs1.5",
+  "n_rodadas_ls_muda": 2642,
+  "maior_aumento_ls": 0.06510269890875717,
+  "n_rodadas_rotulo_muda": 31,
+  "n_rodadas_conclusividade_muda": 14,
+  "taxa_conclusao_original": 0.3884,
+  "taxa_conclusao_monotonico": 0.3898,
+  "n_grade_envelope": 1001,
+  "pontos_grade_com_envelope_maior": 475511,
+  "maior_diferenca_envelope_grade": 0.06648131936997737
+}

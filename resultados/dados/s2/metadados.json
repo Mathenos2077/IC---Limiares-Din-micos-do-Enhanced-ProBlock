@@ -1,0 +1,72 @@
+{
+  "simulacao": "s2",
+  "seed": "não usa números aleatórios",
+  "parametros": {
+    "n_grade": 201,
+    "cortes": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "tol_ruido": 1e-12,
+    "pontos_teste": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        0.65
+      ],
+      [
+        0.75,
+        0.5
+      ]
+    ]
+  },
+  "modelo": {
+    "METODO_CENTROIDE": "skfuzzy",
+    "N_PONTOS_UNIVERSO": 101,
+    "NORMALIZAR_COSCOREAV": true,
+    "NORMALIZAR_LIMIARSCORE": true,
+    "COSCORE_INICIAL": 0.5
+  },
+  "resumo": {
+    "z00": 0.11370914336509827,
+    "z11": 0.886290856634902,
+    "bruto_min": 0.11370914336509827,
+    "bruto_max": 0.886290856634902,
+    "normalizado_min": 0.0,
+    "normalizado_max": 1.0,
+    "argmin_bruto_IC_coScoreMedio": [
+      0.0,
+      0.0
+    ],
+    "argmax_bruto_IC_coScoreMedio": [
+      1.0,
+      1.0
+    ]
+  },
+  "ambiente": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "scikit-fuzzy": "0.5.0",
+    "matplotlib": "3.11.1"
+  }
+}

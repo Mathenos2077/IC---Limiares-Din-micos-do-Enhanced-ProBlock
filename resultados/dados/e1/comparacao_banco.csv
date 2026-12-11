@@ -1,0 +1,109 @@
+cenario,modelo_banco,Rs_equivalente,limiarScore_banco,limiarScore_recalculado,limiarScore_dif,conclusao_banco,conclusao_recalculada_legado,conclusao_recalculada_padrao,confere_legado,confere_padrao
+1001,fixo_01_09,,0.2,0.2,0,Conteúdo Sugestivamente Verídico,Conteúdo Sugestivamente Verídico,Conteúdo Sugestivamente Verídico,True,True
+1001,fixo_0225_0775,,0.45,0.45,0,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,fixo_02_08,,0.4,0.4,0,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,fixo_03_07,,0.6,0.6,0,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,fixo_04_06,,0.8,0.8,0,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,nao_podado_v3,1,0.9072,0.907206916977,6.9169769864e-06,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_050_150,3,0.4298,0.429816679155,1.66791551594e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_055_145,2.63636363636,0.5246,0.524614527273,1.45272733287e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_057_143,2.50877192982,0.5554,0.555394519365,-5.48063513572e-06,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_060_140,2.33333333333,0.5957,0.595731896571,3.18965706704e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_065_135,2.07692307692,0.6698,0.669848944913,4.89449125297e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_066_133,2.01515151515,0.6853,0.68532705093,2.70509296524e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_070_130,1.85714285714,0.7217,0.721733815745,3.38157450037e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_075_125,1.66666666667,0.7635,0.763452580306,-4.74196942031e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_080_120,1.5,0.8004,0.800405062871,5.06287069957e-06,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_085_115,1.35294117647,0.8333,0.833333949678,3.39496782042e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_090_110,1.22222222222,0.8621,0.862099952277,-4.77230097662e-08,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1001,v4_IC_095_105,1.10526315789,0.8866,0.88661695461,1.69546102406e-05,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,Conteúdo Notoriamente Verídico,True,True
+1002,fixo_01_09,,0.2,0.2,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,fixo_0225_0775,,0.45,0.45,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,fixo_02_08,,0.4,0.4,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,fixo_03_07,,0.6,0.6,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,fixo_04_06,,0.8,0.8,0,Conteúdo Sugestivamente Verídico,Conteúdo Sugestivamente Verídico,Conteúdo Sugestivamente Verídico,True,True
+1002,nao_podado_v3,1,0.5171,0.51708748211,-1.25178901227e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_050_150,3,0.689,0.68900699318,6.99318006048e-06,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_055_145,2.63636363636,0.6122,0.612173129684,-2.68703163711e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_057_143,2.50877192982,0.5825,0.58251808547,1.808547005e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_060_140,2.33333333333,0.5405,0.540451826937,-4.81730627062e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_065_135,2.07692307692,0.4596,0.459565976007,-3.4023993486e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_066_133,2.01515151515,0.4359,0.435863703485,-3.62965149111e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_070_130,1.85714285714,0.3689,0.36891393966,1.39396597997e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_075_125,1.66666666667,0.2849,0.284863335661,-3.66643390594e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_080_120,1.5,0.2216,0.221564519175,-3.54808245445e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_085_115,1.35294117647,0.2833,0.283321930992,2.19309919965e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_090_110,1.22222222222,0.3617,0.36171154171,1.15417097694e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1002,v4_IC_095_105,1.10526315789,0.4439,0.443933542778,3.35427776796e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1003,fixo_01_09,,0.2,0.2,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1003,fixo_0225_0775,,0.45,0.45,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1003,fixo_02_08,,0.4,0.4,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1003,fixo_03_07,,0.6,0.6,0,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,fixo_04_06,,0.8,0.8,0,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,nao_podado_v3,1,0.5171,0.51708748211,-1.25178901227e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1003,v4_IC_050_150,3,0.927,0.926998359535,-1.64046468021e-06,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_055_145,2.63636363636,0.9051,0.905080360867,-1.96391329708e-05,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_057_143,2.50877192982,0.8951,0.89509430187,-5.69813034312e-06,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_060_140,2.33333333333,0.8789,0.878905961644,5.96164421129e-06,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_065_135,2.07692307692,0.8486,0.848622689397,2.26893973909e-05,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_066_133,2.01515151515,0.8399,0.839928331618,2.83316176012e-05,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_070_130,1.85714285714,0.8148,0.814772340007,-2.76599927901e-05,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_075_125,1.66666666667,0.7781,0.778134753009,3.47530093482e-05,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_080_120,1.5,0.7392,0.739174301441,-2.56985594915e-05,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_085_115,1.35294117647,0.6959,0.695876233451,-2.37665489062e-05,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_090_110,1.22222222222,0.6411,0.641106626559,6.62655918449e-06,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1003,v4_IC_095_105,1.10526315789,0.5777,0.577703730686,3.7306855053e-06,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,Conteúdo Sugestivamente Inverídico,True,True
+1004,fixo_01_09,,0.2,0.2,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,fixo_0225_0775,,0.45,0.45,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,fixo_02_08,,0.4,0.4,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,fixo_03_07,,0.6,0.6,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,fixo_04_06,,0.8,0.8,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,nao_podado_v3,1,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_050_150,3,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_055_145,2.63636363636,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_057_143,2.50877192982,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_060_140,2.33333333333,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_065_135,2.07692307692,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_066_133,2.01515151515,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_070_130,1.85714285714,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_075_125,1.66666666667,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_080_120,1.5,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_085_115,1.35294117647,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_090_110,1.22222222222,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1004,v4_IC_095_105,1.10526315789,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,fixo_01_09,,0.2,0.2,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,fixo_0225_0775,,0.45,0.45,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,fixo_02_08,,0.4,0.4,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,fixo_03_07,,0.6,0.6,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,fixo_04_06,,0.8,0.8,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,nao_podado_v3,1,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_050_150,3,0.8377,0.837726422979,2.64229793987e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_055_145,2.63636363636,0.7966,0.796555846693,-4.41533070067e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_057_143,2.50877192982,0.7794,0.779373041649,-2.69583506414e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_060_140,2.33333333333,0.753,0.753030060673,3.00606730098e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_065_135,2.07692307692,0.7063,0.70629682115,-3.17884988532e-06,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_066_133,2.01515151515,0.6926,0.692573052292,-2.6947707913e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_070_130,1.85714285714,0.6491,0.649137900601,3.79006008191e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_075_125,1.66666666667,0.5806,0.580626496336,2.64963360801e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_080_120,1.5,0.5171,0.51708748211,-1.25178901231e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_085_115,1.35294117647,0.4415,0.441478249147,-2.17508533418e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_090_110,1.22222222222,0.3583,0.358337503989,3.75039889384e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1005,v4_IC_095_105,1.10526315789,0.2811,0.281114261811,1.42618112618e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,fixo_01_09,,0.2,0.2,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,fixo_0225_0775,,0.45,0.45,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,fixo_02_08,,0.4,0.4,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,fixo_03_07,,0.6,0.6,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,fixo_04_06,,0.8,0.8,0,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,nao_podado_v3,1,0.2216,0.221564519175,-3.54808245448e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_050_150,3,0.5171,0.51708748211,-1.25178901227e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_055_145,2.63636363636,0.4729,0.472882183919,-1.78160805776e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_057_143,2.50877192982,0.4554,0.455433287797,3.32877972959e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_060_140,2.33333333333,0.4298,0.429816679155,1.66791551594e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_065_135,2.07692307692,0.3894,0.389448977152,4.89771521713e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_066_133,2.01515151515,0.3793,0.379321388275,2.1388274549e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_070_130,1.85714285714,0.353,0.353019535117,1.9535116751e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_075_125,1.66666666667,0.3211,0.321118663915,1.86639146144e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_080_120,1.5,0.2937,0.293739243906,3.92439058229e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_085_115,1.35294117647,0.2706,0.270582533793,-1.74662066278e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_090_110,1.22222222222,0.2512,0.251162612574,-3.73874255012e-05,Inconclusivo,Inconclusivo,Inconclusivo,True,True
+1006,v4_IC_095_105,1.10526315789,0.235,0.234998571533,-1.42846695533e-06,Inconclusivo,Inconclusivo,Inconclusivo,True,True

@@ -1,0 +1,115 @@
+cenario,modelo_banco,conclusao_banco,limiarScore_banco
+1001,fixo_01_09,Conteúdo Sugestivamente Verídico,0.2
+1001,fixo_0225_0775,Conteúdo Notoriamente Verídico,0.45
+1001,fixo_02_08,Conteúdo Notoriamente Verídico,0.4
+1001,fixo_03_07,Conteúdo Notoriamente Verídico,0.6
+1001,fixo_04_06,Conteúdo Notoriamente Verídico,0.8
+1001,nao_podado_v3,Conteúdo Notoriamente Verídico,0.9072
+1001,podado_v1,Conteúdo Notoriamente Verídico,0.8736
+1001,v4_IC_050_150,Conteúdo Notoriamente Verídico,0.4298
+1001,v4_IC_055_145,Conteúdo Notoriamente Verídico,0.5246
+1001,v4_IC_057_143,Conteúdo Notoriamente Verídico,0.5554
+1001,v4_IC_060_140,Conteúdo Notoriamente Verídico,0.5957
+1001,v4_IC_065_135,Conteúdo Notoriamente Verídico,0.6698
+1001,v4_IC_066_133,Conteúdo Notoriamente Verídico,0.6853
+1001,v4_IC_070_130,Conteúdo Notoriamente Verídico,0.7217
+1001,v4_IC_075_125,Conteúdo Notoriamente Verídico,0.7635
+1001,v4_IC_080_120,Conteúdo Notoriamente Verídico,0.8004
+1001,v4_IC_085_115,Conteúdo Notoriamente Verídico,0.8333
+1001,v4_IC_090_110,Conteúdo Notoriamente Verídico,0.8621
+1001,v4_IC_095_105,Conteúdo Notoriamente Verídico,0.8866
+1002,fixo_01_09,Inconclusivo,0.2
+1002,fixo_0225_0775,Inconclusivo,0.45
+1002,fixo_02_08,Inconclusivo,0.4
+1002,fixo_03_07,Inconclusivo,0.6
+1002,fixo_04_06,Conteúdo Sugestivamente Verídico,0.8
+1002,nao_podado_v3,Inconclusivo,0.5171
+1002,podado_v1,Inconclusivo,0.5143
+1002,v4_IC_050_150,Inconclusivo,0.689
+1002,v4_IC_055_145,Inconclusivo,0.6122
+1002,v4_IC_057_143,Inconclusivo,0.5825
+1002,v4_IC_060_140,Inconclusivo,0.5405
+1002,v4_IC_065_135,Inconclusivo,0.4596
+1002,v4_IC_066_133,Inconclusivo,0.4359
+1002,v4_IC_070_130,Inconclusivo,0.3689
+1002,v4_IC_075_125,Inconclusivo,0.2849
+1002,v4_IC_080_120,Inconclusivo,0.2216
+1002,v4_IC_085_115,Inconclusivo,0.2833
+1002,v4_IC_090_110,Inconclusivo,0.3617
+1002,v4_IC_095_105,Inconclusivo,0.4439
+1003,fixo_01_09,Inconclusivo,0.2
+1003,fixo_0225_0775,Inconclusivo,0.45
+1003,fixo_02_08,Inconclusivo,0.4
+1003,fixo_03_07,Conteúdo Sugestivamente Inverídico,0.6
+1003,fixo_04_06,Conteúdo Sugestivamente Inverídico,0.8
+1003,nao_podado_v3,Inconclusivo,0.5171
+1003,podado_v1,Conteúdo Sugestivamente Inverídico,0.5333
+1003,v4_IC_050_150,Conteúdo Sugestivamente Inverídico,0.927
+1003,v4_IC_055_145,Conteúdo Sugestivamente Inverídico,0.9051
+1003,v4_IC_057_143,Conteúdo Sugestivamente Inverídico,0.8951
+1003,v4_IC_060_140,Conteúdo Sugestivamente Inverídico,0.8789
+1003,v4_IC_065_135,Conteúdo Sugestivamente Inverídico,0.8486
+1003,v4_IC_066_133,Conteúdo Sugestivamente Inverídico,0.8399
+1003,v4_IC_070_130,Conteúdo Sugestivamente Inverídico,0.8148
+1003,v4_IC_075_125,Conteúdo Sugestivamente Inverídico,0.7781
+1003,v4_IC_080_120,Conteúdo Sugestivamente Inverídico,0.7392
+1003,v4_IC_085_115,Conteúdo Sugestivamente Inverídico,0.6959
+1003,v4_IC_090_110,Conteúdo Sugestivamente Inverídico,0.6411
+1003,v4_IC_095_105,Conteúdo Sugestivamente Inverídico,0.5777
+1004,fixo_01_09,Inconclusivo,0.2
+1004,fixo_0225_0775,Inconclusivo,0.45
+1004,fixo_02_08,Inconclusivo,0.4
+1004,fixo_03_07,Inconclusivo,0.6
+1004,fixo_04_06,Inconclusivo,0.8
+1004,nao_podado_v3,Inconclusivo,0.2216
+1004,podado_v1,Inconclusivo,0.2346
+1004,v4_IC_050_150,Inconclusivo,0.2216
+1004,v4_IC_055_145,Inconclusivo,0.2216
+1004,v4_IC_057_143,Inconclusivo,0.2216
+1004,v4_IC_060_140,Inconclusivo,0.2216
+1004,v4_IC_065_135,Inconclusivo,0.2216
+1004,v4_IC_066_133,Inconclusivo,0.2216
+1004,v4_IC_070_130,Inconclusivo,0.2216
+1004,v4_IC_075_125,Inconclusivo,0.2216
+1004,v4_IC_080_120,Inconclusivo,0.2216
+1004,v4_IC_085_115,Inconclusivo,0.2216
+1004,v4_IC_090_110,Inconclusivo,0.2216
+1004,v4_IC_095_105,Inconclusivo,0.2216
+1005,fixo_01_09,Inconclusivo,0.2
+1005,fixo_0225_0775,Inconclusivo,0.45
+1005,fixo_02_08,Inconclusivo,0.4
+1005,fixo_03_07,Inconclusivo,0.6
+1005,fixo_04_06,Inconclusivo,0.8
+1005,nao_podado_v3,Inconclusivo,0.2216
+1005,podado_v1,Inconclusivo,0.2281
+1005,v4_IC_050_150,Inconclusivo,0.8377
+1005,v4_IC_055_145,Inconclusivo,0.7966
+1005,v4_IC_057_143,Inconclusivo,0.7794
+1005,v4_IC_060_140,Inconclusivo,0.753
+1005,v4_IC_065_135,Inconclusivo,0.7063
+1005,v4_IC_066_133,Inconclusivo,0.6926
+1005,v4_IC_070_130,Inconclusivo,0.6491
+1005,v4_IC_075_125,Inconclusivo,0.5806
+1005,v4_IC_080_120,Inconclusivo,0.5171
+1005,v4_IC_085_115,Inconclusivo,0.4415
+1005,v4_IC_090_110,Inconclusivo,0.3583
+1005,v4_IC_095_105,Inconclusivo,0.2811
+1006,fixo_01_09,Inconclusivo,0.2
+1006,fixo_0225_0775,Inconclusivo,0.45
+1006,fixo_02_08,Inconclusivo,0.4
+1006,fixo_03_07,Inconclusivo,0.6
+1006,fixo_04_06,Inconclusivo,0.8
+1006,nao_podado_v3,Inconclusivo,0.2216
+1006,podado_v1,Inconclusivo,0.2281
+1006,v4_IC_050_150,Inconclusivo,0.5171
+1006,v4_IC_055_145,Inconclusivo,0.4729
+1006,v4_IC_057_143,Inconclusivo,0.4554
+1006,v4_IC_060_140,Inconclusivo,0.4298
+1006,v4_IC_065_135,Inconclusivo,0.3894
+1006,v4_IC_066_133,Inconclusivo,0.3793
+1006,v4_IC_070_130,Inconclusivo,0.353
+1006,v4_IC_075_125,Inconclusivo,0.3211
+1006,v4_IC_080_120,Inconclusivo,0.2937
+1006,v4_IC_085_115,Inconclusivo,0.2706
+1006,v4_IC_090_110,Inconclusivo,0.2512
+1006,v4_IC_095_105,Inconclusivo,0.235
