@@ -1,0 +1,9 @@
+perfil;h;avaliacao_mudanca;coScore_medio_na_mudanca;cruzamento_trajetoria_media;cruzamento_teorico;cruzamento_mediana;cruzamento_p5;cruzamento_p95;fracao_que_cruza;fracao_ja_cruzada_na_mudanca;razao_cruzamento_h
+piora;5;100;0,867128;7;5,87687;6;4;10;1;0;1,4
+piora;10;100;0,865878;13;11,7459;12;9;17,05;1;0;1,3
+piora;20;100;0,85364;24;23,0006;24;18;30;1;0;1,2
+piora;50;100;0,773203;48;47,9472;48;39;58;1;0;0,96
+melhora;5;100;0,208813;5;4,21825;5;3;7;1;0;1
+melhora;10;100;0,209335;9;8,43028;9;6;12;1;0;0,9
+melhora;20;100;0,218181;17;16,471;17;13;21;1;0;0,85
+melhora;50;100;0,281822;34;33,7203;34;28;42;1;0;0,68
