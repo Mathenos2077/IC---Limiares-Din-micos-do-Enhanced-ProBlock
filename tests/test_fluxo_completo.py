@@ -88,12 +88,13 @@ def test_votacao_para_na_primeira_conclusao_e_recalcula_o_grupo():
         p.total = p.corretos + rng.integers(0, 5, n)
         p.avaliacoes_mes[:, 0] = rng.integers(0, 10, n)
         ordem, v, cs, s = _noticia(rng, n)
-        r = fc.avaliar_noticia(m, p, 0, ordem, v, cs, s, 5)
+        r = fc.avaliar_noticia(m, p, 0, ordem, v, cs, s, config.FC_VOTOS_PRIMEIRA_VERIFICACAO)
         k = r["n_checadores"]
-        # recalcula à mão: conclusões de todos os grupos 5..k
+        assert k >= 4
+        # recalcula à mão: conclusões de todos os grupos 4..k (1ª verificação no 4º voto)
         acc, freq = p.accScore(), p.freqScore_bruto(0)
         rot = []
-        for kk in range(5, k + 1):
+        for kk in range(4, k + 1):
             g = ordem[:kk]
             wv = (2 + fc.normalizar_freqScore(freq[g]) + acc[g] + s[g]) * v[g] * (0.9 + (cs[g] - 1) * 0.1)
             rot.append(limiares.concluir(getCDF(wv), 0.2, legado=False))
@@ -108,8 +109,82 @@ def test_esgota_a_populacao_e_termina_inconclusiva():
     n = 12
     p = _populacao(n)
     m = Modelo("fixo_04_06", "fixo", ls=0.8)
-    r = fc.avaliar_noticia(m, p, 0, np.arange(n), np.zeros(n, int), np.full(n, 2), np.full(n, 3.0), 5)
+    r = fc.avaliar_noticia(m, p, 0, np.arange(n), np.zeros(n, int), np.full(n, 2), np.full(n, 3.0), 4)
     assert r["n_checadores"] == n and r["rotulo"] == 0 and r["esgotou"]
+
+
+# ---- 1ª verificação no 4º voto (Decisão 1 do Enhanced ProBlock: N − 1) -------------
+def test_primeira_verificacao_e_no_voto_n_menos_1():
+    assert config.FC_GRUPO_INICIAL == 5
+    assert config.FC_VOTOS_PRIMEIRA_VERIFICACAO == config.FC_GRUPO_INICIAL - 1 == 4
+
+
+def _votar(votos, ls=0.8):
+    """Notícia com checadores idênticos (yrs = org = 1, cs = 3, subject = 3), na ordem 0, 1, 2, ..."""
+    n = len(votos)
+    p = _populacao(n)
+    v = np.array(votos)
+    cs, s = np.full(n, 3), np.full(n, 3.0)
+    m = Modelo("fixo_04_06", "fixo", ls=ls)        # limDown = 0,4; limUp = 0,6
+    r = fc.avaliar_noticia(m, p, 0, np.arange(n), v, cs, s, config.FC_VOTOS_PRIMEIRA_VERIFICACAO)
+    return p, v, cs, r
+
+
+def _cdf_a_mao(v):
+    # checadores idênticos: freqScore normalizado = 1, accScore = 4 → peso (1 + 1 + 1 + 4 + 3) · 1,1
+    return float(getCDF((1 + 1 + 1 + 4 + 3.0) * v * 1.1))
+
+
+def test_encerra_no_4o_voto_e_o_5o_nao_vota():
+    # 3 votos 2 e um −2: CDF ≈ 0,854 ≥ limUp (0,6) já com 4 votos
+    p, v, cs, r = _votar([2, 2, 2, -2, -2, -2, -2, -2])
+    assert r["n_checadores"] == 4 and r["rotulo"] != 0
+    np.testing.assert_array_equal(r["grupo"], [0, 1, 2, 3])
+    assert r["rotulo_primeira"] == r["rotulo"]
+    assert r["cdf"] == pytest.approx(_cdf_a_mao(v[:4]))
+    assert r["rotulo"] == limiares.concluir(_cdf_a_mao(v[:4]), 0.8, legado=False)
+    # o 5º checador não vota: depois da atualização, só os 4 primeiros têm avaliação
+    p.atualizar(r["grupo"], 0, v[r["grupo"]], cs[r["grupo"]], r["rotulo"], sifc.tabela_pontos_regras(), 10)
+    np.testing.assert_array_equal(p.avaliacoes_mes[:, 0], [1, 1, 1, 1, 0, 0, 0, 0])
+    np.testing.assert_array_equal(p.total, [1, 1, 1, 1, 0, 0, 0, 0])
+    assert p.coScore[4] == config.COSCORE_INICIAL
+
+
+def test_inconclusivo_no_4o_e_encerra_no_5o():
+    # 2 × 2 e 2 × −2: CDF = 0,5 no 4º voto (inconclusivo); com o 5º voto (2) passa de 0,6
+    p, v, cs, r = _votar([2, 2, -2, -2, 2, 2, 2, 2])
+    assert r["rotulo_primeira"] == 0 and r["cdf_primeira"] == pytest.approx(0.5)
+    assert r["n_checadores"] == 5 and r["rotulo"] == 1
+    np.testing.assert_array_equal(r["grupo"], [0, 1, 2, 3, 4])
+    assert r["cdf"] == pytest.approx(_cdf_a_mao(v[:5]))
+    p.atualizar(r["grupo"], 0, v[r["grupo"]], cs[r["grupo"]], r["rotulo"], sifc.tabela_pontos_regras(), 10)
+    np.testing.assert_array_equal(p.avaliacoes_mes[:, 0], [1, 1, 1, 1, 1, 0, 0, 0])
+
+
+def test_inconclusivo_com_5_convoca_novos_checadores():
+    # inconclusivo no 4º (CDF 0,5) e no 5º (voto 0, CDF 0,5); conclui no 6º
+    p, v, cs, r = _votar([2, 2, -2, -2, 0, 2, 2, 2, 2])
+    assert r["rotulo_primeira"] == 0
+    for k in (4, 5):
+        assert limiares.concluir(_cdf_a_mao(v[:k]), 0.8, legado=False) == 0
+    assert r["n_checadores"] == 6 and r["rotulo"] == 1
+    np.testing.assert_array_equal(r["grupo"], np.arange(6))
+    assert r["cdf"] == pytest.approx(_cdf_a_mao(v[:6]))
+
+
+def test_coScore_constante_durante_a_votacao():
+    # o coScoreMedio de cada verificação usa o coScore de antes da notícia
+    n = 8
+    p = _populacao(n)
+    p.coScore = np.linspace(0.2, 0.9, n)
+    antes = p.coScore.copy()
+    m = Modelo("v4_Rs1.5", "v4", Rs=config.RS_REFERENCIA)
+    v = np.array([2, 2, -2, -2, 0, 2, 2, 2])
+    r = fc.avaliar_noticia(m, p, 0, np.arange(n), v, np.full(n, 3), np.full(n, 3.0),
+                           config.FC_VOTOS_PRIMEIRA_VERIFICACAO)
+    np.testing.assert_array_equal(p.coScore, antes)
+    assert r["coScoreMedio_primeira"] == pytest.approx(float(mme.coScoreMedio(antes[:4])))
+    assert r["coScoreMedio"] == pytest.approx(float(mme.coScoreMedio(antes[:r["n_checadores"]])))
 
 
 def test_modelos_comparados():

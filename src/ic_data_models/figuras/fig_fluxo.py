@@ -36,7 +36,7 @@ def _legenda(fig, ax, rect_inferior):
 def fig_n_checadores(dir_dados=None, dir_saida=None, k_max=60):
     """Porcentagem de notícias ainda inconclusivas depois de k checadores (todas as repetições)."""
     d = ler_csv(NOME, "distribuicao_n_checadores", dir_dados)
-    k0 = config.FC_GRUPO_INICIAL
+    k0 = config.FC_VOTOS_PRIMEIRA_VERIFICACAO          # 1ª verificação do consenso (N − 1 votos)
     fig, ax = plt.subplots(figsize=(estilo.LARGURA, 4.6))
     for m, rot, cor, lw, mk, ls, z in _series():
         dm = d[d["modelo"] == m.id].groupby("n_checadores")["n_noticias"].sum()

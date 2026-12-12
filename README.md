@@ -94,7 +94,7 @@ Tudo que altera resultados fica em `src/ic_data_models/config.py`:
 | `VALORES_RS`, `RS_REFERENCIA` | {1; 1,25; 1,5; 2; 2,5; 3}, 1,5 | Parâmetro R<sub>s</sub> do IC V4 |
 | `VALORES_H`, `H_REFERENCIA` | {5, 10, 20, 50}, 10 | Meia-vida da MME |
 | `LIMIARES_FIXOS` | 0,8 / 0,6 / 0,45 / 0,4 / 0,2 | Modelos de limiar fixo |
-| `FC_*` | ver `config.py` | Fluxo completo: 100 checadores, grupo inicial 5, 10.000 notícias, 10 repetições, 250 notícias/mês |
+| `FC_*` | ver `config.py` | Fluxo completo: 100 checadores, grupo inicial 5, 1ª verificação do consenso no 4º voto (`FC_VOTOS_PRIMEIRA_VERIFICACAO`), 10.000 notícias, 10 repetições, 250 notícias/mês |
 | `SEED_BASE`, `CHAVES_SEED` | 20261129; s1 = 1, s2 = 2, e1 = 3, e2 = 4, e3 = 5, fluxo_completo_LD = 6 | Seeds |
 
 **Normalizações das saídas** (padrão, skfuzzy com 101 pontos):
@@ -190,16 +190,24 @@ idênticos byte a byte (`tests/test_reprodutibilidade.py`).
 - **População** (100 checadores, sorteada uma vez por repetição): yrsScore inteiro 1–3 e
   orgScore inteiro 1–5, fixos; correctVote = totalVote = 0; coScore = 0,5; sem histórico de frequência.
 - **Cada notícia:** newsVote (−2 a 2), confidenceScore (1–3) e subjectScore ~ U(1, 5) sorteados por
-  checador; começa com 5 checadores sorteados e chama mais um (sorteio uniforme entre os que
-  ainda não votaram) enquanto for inconclusiva, até concluir ou esgotar os 100 (aí termina
-  inconclusiva). A cada checador novo, tudo que depende do grupo é recalculado.
+  checador. São alocados 5 checadores sorteados, que votam um a um. Como na **Decisão 1 do
+  Enhanced ProBlock** (dados N checadores alocados, se com N − 1 votos a apuração chegar ao
+  consenso, a votação é finalizada), o consenso é verificado pela primeira vez no **4º voto**:
+  se C(CDF, limiarScore) já for conclusivo, a notícia encerra e o 5º checador não vota.
+  Depois, a verificação ocorre a cada novo voto: o 5º e, enquanto for inconclusiva, mais um
+  (sorteio uniforme entre os que ainda não votaram), até concluir ou esgotar os 100 (aí
+  termina inconclusiva). Em cada verificação, tudo que depende do grupo (freqScore
+  normalizado, CDF, IC, coScoreMedio, limiarScore) é recalculado só com quem já votou; o
+  coScore de cada checador fica constante durante a notícia. Não há condição de maioria: o
+  encerramento depende só de a conclusão ser diferente de 0. A mesma regra vale para o
+  modelo dinâmico e para os Limiares 0–3.
 - **Variáveis do checador:**
   - freqScore = avaliações nos últimos 12 meses / 12 (relógio: 250 notícias por mês),
     normalizado para [0, 2] entre os participantes (todos iguais → 1);
   - accScore = 8 · correctVote / totalVote (4 antes do primeiro voto avaliado), sem normalização
     pelo grupo. Acerto = mesma **direção** da conclusão (sugestivamente e notoriamente contam igual);
   - coScore = MME (h = 10) do coScoreAv do SIFC, com accuracyLevel = 1 − |newsVote − conclusão|/4.
-- **Atualização ao fim da notícia:** frequência para todos os participantes; accScore só se a
+- **Atualização ao fim da notícia** (só para quem votou): frequência para todos os participantes; accScore só se a
   notícia concluiu; coScore sempre (o inconclusivo é um rótulo para a coerência).
 - **Modelos:** dinâmico (V4, R<sub>s</sub> = 1,5) e Limiares 0–3 do Enhanced, cada um numa simulação separada
   com a mesma população e os mesmos sorteios (números aleatórios comuns).

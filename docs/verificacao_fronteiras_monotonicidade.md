@@ -125,3 +125,72 @@ de referência da normalização são o mínimo e o máximo globais.
 **Figuras:** não foram regeradas. Só `funcao_conclusao` depende da mudança (marcadores); o PNG
 e o PDF em `resultados/figuras/` ainda mostram a convenção antiga até a próxima
 `rodar_tudo.py --somente-figuras`.
+
+## 5. Fluxo completo: primeira verificação do consenso no 4º voto (N − 1)
+
+**Regra nova.** Na simulação do fluxo completo (`simulacoes/fluxo_completo_ld.py`), a votação
+de cada notícia aloca `FC_GRUPO_INICIAL` = 5 checadores, mas o consenso passa a ser verificado
+pela primeira vez com `FC_VOTOS_PRIMEIRA_VERIFICACAO` = 4 votos (N − 1). Isso segue a
+**Decisão 1 do Enhanced ProBlock** (dissertação do Pedro): dados N checadores alocados, se com
+N − 1 votos a apuração chegar ao estado de consenso, a votação é finalizada.
+
+- Se C(CDF, limiarScore) ≠ 0 com 4 votos, a notícia encerra e o 5º checador não vota: não
+  entra no grupo e não tem frequência, accScore nem coScore atualizados.
+- Caso contrário, verifica de novo após cada novo voto: o 5º e, depois, cada checador convocado
+  enquanto o resultado for inconclusivo, até concluir ou esgotar os 100.
+- Em cada verificação, freqScore normalizado, weightedVotes, CDF, IC, coScoreMedio e
+  limiarScore são recalculados só com quem já votou, reaproveitando os votos anteriores. O
+  coScore de cada checador fica constante durante a notícia e só é atualizado depois do
+  encerramento (sem mudança).
+- Não havia nem há condição de "maioria": o encerramento depende só de C ≠ 0.
+- A regra vale igualmente para o modelo dinâmico e para os Limiares 0–3 (comparação justa).
+
+Antes, a primeira verificação era no 5º voto. Testes novos em `tests/test_fluxo_completo.py`:
+encerramento no 4º voto (o 5º não vota), encerramento no 5º e inconclusivo com 5 votos que
+convoca um 6º checador.
+
+**S1, S2, E1, E2, E3:** não usam essa regra. Depois da nova execução completa de
+`rodar_tudo.py`, todos os arquivos de dados, tabelas e figuras dessas simulações estão
+idênticos byte a byte aos da versão anterior (87 arquivos; `git diff` só acusa o fluxo
+completo).
+
+**Antes × depois (fluxo completo).** Média de 10 repetições de 10.000 notícias; mesmas
+seeds e mesma população. "Concl. com 4" é a taxa de notícias que concluem já na primeira
+verificação; "Concl. até 5" é a taxa que conclui sem convocar checador além dos 5 alocados.
+Antes, as duas coincidiam na verificação do 5º voto.
+
+| Modelo | Checadores por notícia (média) antes → depois | Mediana | P95 | Concl. com 4 | Concl. até 5 antes → depois | Taxa de conclusão final antes → depois |
+|---|---|---|---|---|---|---|
+| Dinâmico (R<sub>s</sub> = 1,5) | 8,88 → 7,66 (−1,22) | 6 → 5 | 22,1 → 20,2 | 44,2% | 43,7% → 56,4% | 99,99% → 99,99% |
+| Limiar 0 (0,4–0,6) | 5,30 → 4,34 (−0,97) | 5 → 4 | 7,0 → 6,0 | 76,6% | 79,1% → 92,8% | 100% → 100% |
+| Limiar 1 (0,3–0,7) | 6,29 → 5,37 (−0,91) | 5 → 4 | 11,0 → 10,0 | 54,7% | 57,9% → 70,1% | 100% → 100% |
+| Limiar 2 (0,2–0,8) | 8,48 → 7,61 (−0,86) | 6 → 6 | 18,9 → 18,0 | 36,4% | 39,2% → 49,0% | 100% → 100% |
+| Limiar 3 (0,1–0,9) | 13,97 → 13,30 (−0,67) | 10 → 9,7 | 36,2 → 35,5 | 18,0% | 21,0% → 26,7% | 99,97% → 99,98% |
+
+Distribuição dos rótulos finais (% das notícias, todas as repetições), antes → depois:
+
+| Modelo | −2 | −1 | 0 | 1 | 2 |
+|---|---|---|---|---|---|
+| Dinâmico (R<sub>s</sub> = 1,5) | 20,81 → 19,52 | 29,16 → 30,35 | 0,007 → 0,006 | 29,15 → 30,43 | 20,87 → 19,69 |
+| Limiar 0 (0,4–0,6) | 19,61 → 18,22 | 30,45 → 31,69 | 0 → 0 | 30,34 → 31,85 | 19,60 → 18,25 |
+| Limiar 1 (0,3–0,7) | 16,12 → 15,65 | 33,89 → 34,34 | 0 → 0 | 33,82 → 34,21 | 16,17 → 15,80 |
+| Limiar 2 (0,2–0,8) | 13,20 → 12,00 | 36,76 → 37,92 | 0 → 0 | 36,79 → 37,84 | 13,25 → 12,24 |
+| Limiar 3 (0,1–0,9) | 14,63 → 15,86 | 35,39 → 34,08 | 0,027 → 0,025 | 35,10 → 33,90 | 14,86 → 16,14 |
+
+Médias finais da população (accScore; coScore), antes → depois: dinâmico 4,33 → 4,42;
+0,663 → 0,671. Limiar 0: 4,52 → 4,69; 0,676 → 0,694. Limiar 1: 4,49 → 4,62;
+0,683 → 0,694. Limiar 2: 4,37 → 4,44; 0,681 → 0,689. Limiar 3: 4,13 → 4,15; 0,657 → 0,660.
+
+**Leitura.**
+
+- Verificar no 4º voto reduz o custo em todos os modelos: de 0,7 a 1,2 checador a menos
+  por notícia. A maior redução é no modelo dinâmico.
+- A taxa de conclusão sem convocar ninguém além dos 5 alocados sobe
+  de 5,7 (Limiar 3) a 13,7 (Limiar 0) pontos percentuais, porque há duas chances de concluir
+  (4º e 5º votos) em vez de uma.
+- A taxa de conclusão final continua praticamente 100%, e o esgotamento segue raro (só no
+  dinâmico e no Limiar 3).
+- Com menos votos, as conclusões tendem a ser menos extremas: a fração de rótulos ±2 cai em
+  todos os modelos, exceto no Limiar 3. Há uma passagem correspondente para ±1.
+- A ordem entre os modelos não muda. O modelo dinâmico continua com custo médio um pouco acima
+  do Limiar 2 (7,66 × 7,61; antes, 8,88 × 8,48) e com cauda mais longa (P95 20,2 × 18,0).

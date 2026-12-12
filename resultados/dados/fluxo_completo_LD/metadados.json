@@ -189,6 +189,7 @@
     "n_repeticoes": 10,
     "n_checadores": 100,
     "grupo_inicial": 5,
+    "votos_primeira_verificacao": 4,
     "noticias_por_mes": 250,
     "janela_freq_meses": 12,
     "accScore_inicial": 0.5,
@@ -216,29 +217,34 @@
   "resumo": {
     "medias_entre_repeticoes": {
       "v4_Rs1.5": {
-        "taxa_conclusao_grupo_inicial": 0.43705,
-        "taxa_esgotamento": 7e-05,
-        "n_checadores_media": 8.87775
+        "taxa_conclusao_primeira_verificacao": 0.44187000000000004,
+        "taxa_conclusao_grupo_inicial": 0.56423,
+        "taxa_esgotamento": 6.000000000000001e-05,
+        "n_checadores_media": 7.6599699999999995
       },
       "fixo_04_06": {
-        "taxa_conclusao_grupo_inicial": 0.79054,
+        "taxa_conclusao_primeira_verificacao": 0.76601,
+        "taxa_conclusao_grupo_inicial": 0.92814,
         "taxa_esgotamento": 0.0,
-        "n_checadores_media": 5.30385
+        "n_checadores_media": 4.33643
       },
       "fixo_03_07": {
-        "taxa_conclusao_grupo_inicial": 0.57936,
+        "taxa_conclusao_primeira_verificacao": 0.5473600000000001,
+        "taxa_conclusao_grupo_inicial": 0.70058,
         "taxa_esgotamento": 0.0,
-        "n_checadores_media": 6.286440000000001
+        "n_checadores_media": 5.37146
       },
       "fixo_02_08": {
-        "taxa_conclusao_grupo_inicial": 0.39238999999999996,
+        "taxa_conclusao_primeira_verificacao": 0.36442,
+        "taxa_conclusao_grupo_inicial": 0.48979999999999996,
         "taxa_esgotamento": 0.0,
-        "n_checadores_media": 8.47719
+        "n_checadores_media": 7.61374
       },
       "fixo_01_09": {
-        "taxa_conclusao_grupo_inicial": 0.21025,
-        "taxa_esgotamento": 0.00027,
-        "n_checadores_media": 13.9739
+        "taxa_conclusao_primeira_verificacao": 0.17957,
+        "taxa_conclusao_grupo_inicial": 0.26711,
+        "taxa_esgotamento": 0.00025,
+        "n_checadores_media": 13.29947
       }
     }
   },

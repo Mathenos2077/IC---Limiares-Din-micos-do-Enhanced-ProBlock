@@ -16,11 +16,16 @@ Cada notícia (sorteios por checador, por notícia):
     newsVote inteiro −2 a 2; confidenceScore inteiro 1–3; subjectScore ~ U(1, 5);
     ordem de chamada = permutação uniforme da população.
 
-Votação dinâmica: começa com os ``FC_GRUPO_INICIAL`` primeiros da ordem; enquanto a
-conclusão for inconclusiva, chama o próximo, até concluir ou esgotar a população
-(nesse caso a notícia termina inconclusiva). A cada checador novo tudo o que depende
-do grupo é recalculado: freqScore normalizado, weightedVotes, CDF, IC, coScoreMedio,
-limiarScore e conclusão. O histórico dos checadores não muda durante a notícia.
+Votação dinâmica: os ``FC_GRUPO_INICIAL`` (5) primeiros da ordem são alocados e votam
+um a um. A primeira verificação do consenso ocorre com ``FC_VOTOS_PRIMEIRA_VERIFICACAO``
+(4 = N − 1) votos, como na Decisão 1 do Enhanced ProBlock: se já houver conclusão, a
+votação termina e o 5º checador não vota. Depois, a verificação ocorre a cada novo voto
+(o 5º e os chamados depois de um resultado inconclusivo), até concluir ou esgotar a
+população (nesse caso a notícia termina inconclusiva). Em cada verificação, tudo o que
+depende do grupo é recalculado só com quem já votou: freqScore normalizado,
+weightedVotes, CDF, IC, coScoreMedio, limiarScore e conclusão. O histórico dos
+checadores (inclusive o coScore) não muda durante a notícia; só quem votou é atualizado.
+Não há condição de maioria: o encerramento depende só de C(CDF, limiarScore) ≠ 0.
 
 Variáveis do checador no momento da notícia:
     freqScore bruto = nº de avaliações nos últimos ``FC_JANELA_FREQ_MESES`` meses / 12,
@@ -141,20 +146,22 @@ class Populacao:
 
 
 # ---- uma notícia ----------------------------------------------------------------
-def avaliar_noticia(modelo, popul, mes, ordem, newsVote, confidenceScore, subjectScore, grupo_inicial):
+def avaliar_noticia(modelo, popul, mes, ordem, newsVote, confidenceScore, subjectScore, primeira_verificacao):
     """
     Votação dinâmica de uma notícia.
 
-    :return: dict com o grupo final (índices dos checadores), a conclusão e as
-        grandezas do último passo e do grupo inicial.
+    :param primeira_verificacao: nº de votos na primeira verificação do consenso
+        (``config.FC_VOTOS_PRIMEIRA_VERIFICACAO``); depois, verifica a cada novo voto.
+    :return: dict com o grupo que votou (índices dos checadores), a conclusão e as
+        grandezas da última verificação e da primeira.
     """
     freq = popul.freqScore_bruto(mes)
     acc = popul.accScore()
     peso = peso_confidenceScore(confidenceScore)
     estatico = popul.yrsScore + popul.orgScore
     n = len(ordem)
-    inicial = None
-    for k in range(grupo_inicial, n + 1):
+    primeira = None
+    for k in range(primeira_verificacao, n + 1):
         g = ordem[:k]
         f = normalizar_freqScore(freq[g])
         wv = (estatico[g] + f + acc[g] + subjectScore[g]) * (newsVote[g] * peso[g])
@@ -168,13 +175,13 @@ def avaliar_noticia(modelo, popul, mes, ordem, newsVote, confidenceScore, subjec
         else:
             ls = modelo.ls
         c = limiares.concluir(cdf, ls, legado=False)
-        if inicial is None:
-            inicial = {"rotulo_inicial": c, "cdf_inicial": cdf, "IC_inicial": IC_ref,
-                       "coScoreMedio_inicial": coScoreMedio, "limiarScore_inicial": ls}
+        if primeira is None:
+            primeira = {"rotulo_primeira": c, "cdf_primeira": cdf, "IC_primeira": IC_ref,
+                        "coScoreMedio_primeira": coScoreMedio, "limiarScore_primeira": ls}
         if c != 0:
             break
     return {"grupo": g, "n_checadores": k, "rotulo": c, "esgotou": c == 0, "cdf": cdf, "IC": IC_ref,
-            "coScoreMedio": coScoreMedio, "limiarScore": ls, **inicial}
+            "coScoreMedio": coScoreMedio, "limiarScore": ls, **primeira}
 
 
 # ---- um modelo, uma repetição ---------------------------------------------------
@@ -191,8 +198,8 @@ def simular_modelo(modelo, pop, noticias, detalhar=False, intervalo_evolucao=Non
     h = config.H_REFERENCIA
     intervalo = intervalo_evolucao or config.FC_INTERVALO_EVOLUCAO
     reg = {c: np.empty(n_not) for c in ("n_checadores", "rotulo", "cdf", "IC", "coScoreMedio", "limiarScore",
-                                        "rotulo_inicial", "cdf_inicial", "IC_inicial", "coScoreMedio_inicial",
-                                        "limiarScore_inicial")}
+                                        "rotulo_primeira", "cdf_primeira", "IC_primeira", "coScoreMedio_primeira",
+                                        "limiarScore_primeira")}
     evol = []
 
     def registrar_estado(j):
@@ -209,7 +216,7 @@ def simular_modelo(modelo, pop, noticias, detalhar=False, intervalo_evolucao=Non
         mes = j // por_mes
         v, cs = noticias["newsVote"][j], noticias["confidenceScore"][j]
         r = avaliar_noticia(modelo, popul, mes, noticias["ordem"][j], v, cs, noticias["subjectScore"][j],
-                            config.FC_GRUPO_INICIAL)
+                            config.FC_VOTOS_PRIMEIRA_VERIFICACAO)
         for c in reg:
             reg[c][j] = r[c]
         g = r["grupo"]
@@ -219,7 +226,7 @@ def simular_modelo(modelo, pop, noticias, detalhar=False, intervalo_evolucao=Non
 
     df = pd.DataFrame({"modelo": modelo.id, "noticia": np.arange(n_not), "mes": np.arange(n_not) // por_mes,
                        **reg})
-    for c in ("n_checadores", "rotulo", "rotulo_inicial"):
+    for c in ("n_checadores", "rotulo", "rotulo_primeira"):
         df[c] = df[c].astype(int)
     df["esgotou"] = (df["rotulo"] == 0).astype(int)
     return df, (pd.concat(evol, ignore_index=True) if detalhar else None), popul
@@ -229,13 +236,14 @@ def simular_modelo(modelo, pop, noticias, detalhar=False, intervalo_evolucao=Non
 def resumir(df, popul, rep, modelo):
     k = df["n_checadores"]
     lin = {"repeticao": rep, "modelo": modelo.id, "n_noticias": len(df),
-           "taxa_conclusao_grupo_inicial": (df["rotulo_inicial"] != 0).mean(),
+           "taxa_conclusao_primeira_verificacao": (df["rotulo_primeira"] != 0).mean(),
+           "taxa_conclusao_grupo_inicial": ((df["rotulo"] != 0) & (k <= config.FC_GRUPO_INICIAL)).mean(),
            "taxa_conclusao_final": (df["rotulo"] != 0).mean(),
            "taxa_esgotamento": df["esgotou"].mean(),
            "n_checadores_media": k.mean(), "n_checadores_dp": k.std(ddof=1),
            "n_checadores_mediana": k.median(), "n_checadores_p90": k.quantile(0.9),
            "n_checadores_p95": k.quantile(0.95), "n_checadores_p99": k.quantile(0.99), "n_checadores_max": k.max(),
-           "checadores_extras_media": (k - config.FC_GRUPO_INICIAL).mean()}
+           "checadores_extras_media": np.maximum(k - config.FC_GRUPO_INICIAL, 0).mean()}
     for r in ROTULOS:
         lin[f"n_{r}"] = int((df["rotulo"] == r).sum())
     lin["limiarScore_final_media"] = df["limiarScore"].mean()
@@ -271,6 +279,8 @@ def executar(dir_base=None, n_noticias=None, n_repeticoes=None, n_checadores=Non
     n_chec = n_checadores or config.FC_N_CHECADORES
     if n_chec < config.FC_GRUPO_INICIAL:
         raise ValueError("A população precisa ter pelo menos FC_GRUPO_INICIAL checadores.")
+    if not 1 <= config.FC_VOTOS_PRIMEIRA_VERIFICACAO <= config.FC_GRUPO_INICIAL:
+        raise ValueError("FC_VOTOS_PRIMEIRA_VERIFICACAO deve estar entre 1 e FC_GRUPO_INICIAL.")
     saida = dir_simulacao(NOME, dir_base)
     modelos = modelos_fluxo()
     rep_det = config.FC_REPETICAO_DETALHADA
@@ -300,11 +310,13 @@ def executar(dir_base=None, n_noticias=None, n_repeticoes=None, n_checadores=Non
     salvar_csv(pd.concat(noticias_det, ignore_index=True), saida, "noticias")
     salvar_csv(pd.concat(evol_det, ignore_index=True), saida, "evolucao_checadores")
 
-    medias = resumo.groupby("modelo", sort=False)[["taxa_conclusao_grupo_inicial", "taxa_esgotamento",
+    medias = resumo.groupby("modelo", sort=False)[["taxa_conclusao_primeira_verificacao",
+                                                   "taxa_conclusao_grupo_inicial", "taxa_esgotamento",
                                                    "n_checadores_media"]].mean()
     salvar_metadados(saida, NOME, {
         "n_noticias": n_not, "n_repeticoes": n_rep, "n_checadores": n_chec,
-        "grupo_inicial": config.FC_GRUPO_INICIAL, "noticias_por_mes": config.FC_NOTICIAS_POR_MES,
+        "grupo_inicial": config.FC_GRUPO_INICIAL,
+        "votos_primeira_verificacao": config.FC_VOTOS_PRIMEIRA_VERIFICACAO, "noticias_por_mes": config.FC_NOTICIAS_POR_MES,
         "janela_freq_meses": config.FC_JANELA_FREQ_MESES, "accScore_inicial": config.FC_ACCSCORE_INICIAL,
         "accScore_escala": config.FC_ACCSCORE_ESCALA, "h": config.H_REFERENCIA,
         "Rs_referencia": config.RS_REFERENCIA, "modelos": [m.id for m in modelos],

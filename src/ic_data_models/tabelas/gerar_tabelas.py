@@ -218,20 +218,24 @@ def tab_fluxo(dd, ds):
             s = num(escala * med[col], casas)
             return s + (f" ({num(escala * dp[col], casas)})" if n_rep > 1 else "")
 
-        linhas.append([escapar(fc.rotulo_modelo(m)), md("taxa_conclusao_grupo_inicial", 1, 100),
-                       md("n_checadores_media", 2), num(med["n_checadores_mediana"], 1),
+        linhas.append([escapar(fc.rotulo_modelo(m)), md("taxa_conclusao_primeira_verificacao", 1, 100),
+                       md("taxa_conclusao_grupo_inicial", 1, 100), md("n_checadores_media", 2), num(med["n_checadores_mediana"], 1),
                        num(med["n_checadores_p95"], 1), inteiro(g["n_checadores_max"].max()),
                        num(100 * med["taxa_esgotamento"], 2), num(med["accScore_final_media"], 2),
                        num(med["coScore_final_media"], 3)])
         brutas.append({"modelo": m.id, "rotulo": fc.rotulo_modelo(m), "repeticoes": n_rep,
                        **{f"{c}_media": med[c] for c in med.index if c != "repeticao"},
-                       **{f"{c}_dp": dp[c] for c in ("taxa_conclusao_grupo_inicial", "n_checadores_media",
+                       **{f"{c}_dp": dp[c] for c in ("taxa_conclusao_primeira_verificacao",
+                                                     "taxa_conclusao_grupo_inicial", "n_checadores_media",
                                                      "taxa_esgotamento")}})
-    cab = ["Modelo", f"Concl. com {config.FC_GRUPO_INICIAL} (\\%)", "Checadores (média)", "Mediana", "P95",
+    cab = ["Modelo", f"Concl. com {config.FC_VOTOS_PRIMEIRA_VERIFICACAO} (\\%)",
+           f"Concl. até {config.FC_GRUPO_INICIAL} (\\%)", "Checadores (média)", "Mediana", "P95",
            "Máx.", "Esgotou (\\%)", "accScore final", "coScore final"]
     nota = [f"Média de {n_rep} repetições de {inteiro(r['n_noticias'].iloc[0])} notícias "
-            "(desvio-padrão entre repetições entre parênteses); máximo = maior valor entre as repetições."]
-    return salvar(pd.DataFrame(brutas), tabular(linhas, cab, "l" + "r" * 8, nota), "fluxo_resumo", ds)
+            "(desvio-padrão entre repetições entre parênteses); máximo = maior valor entre as repetições. "
+            f"O consenso é verificado a partir do {config.FC_VOTOS_PRIMEIRA_VERIFICACAO}º voto "
+            f"(N − 1, com N = {config.FC_GRUPO_INICIAL} checadores alocados) e depois a cada novo voto."]
+    return salvar(pd.DataFrame(brutas), tabular(linhas, cab, "l" + "r" * 9, nota), "fluxo_resumo", ds)
 
 
 def gerar(dir_dados=None, dir_saida=None):

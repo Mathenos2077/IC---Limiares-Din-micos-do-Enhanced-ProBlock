@@ -195,6 +195,11 @@ E2_FAIXAS_COSCOREMEDIO = (0.0, 0.4, 0.5, 0.6, 1.0)    # [0; 0,4], (0,4; 0,5], ..
 # entre os que ainda não votaram), até concluir ou esgotar a população.
 FC_N_CHECADORES = 100
 FC_GRUPO_INICIAL = 5
+# Nº de votos na primeira verificação do consenso. Decisão 1 do Enhanced ProBlock
+# (dissertação do Pedro): dados N checadores alocados, se com N − 1 votos a apuração
+# chegar ao consenso, a votação é finalizada (o N-ésimo não vota). Depois disso, a
+# verificação ocorre a cada novo voto. Deve estar entre 1 e FC_GRUPO_INICIAL.
+FC_VOTOS_PRIMEIRA_VERIFICACAO = FC_GRUPO_INICIAL - 1
 FC_N_NOTICIAS = 10_000
 FC_N_REPETICOES = 10            # repetições com população e notícias diferentes
 FC_REPETICAO_DETALHADA = 0      # repetição gravada em detalhe (notícias e evolução dos checadores)
