@@ -18,7 +18,7 @@ src/ic_data_models/
     mme.py                  α(h), coScore por MME, coScoreMedio
     siflc.py                SIFLC + normalização
     limiares.py             limiares e função de conclusão C(CDF, ls), modo legado
-    cdf.py                  getCDF do Enhanced (inalterado)
+    cdf.py                  getCDF do Enhanced (Eq. 2-8, 2σ²; versão antiga 4σ² com CDF_LEGADO)
     factchecker.py          FactChecker, expScore e weightedVote
     modelos.py              catálogo dos modelos V4 e fixos
   simulacoes/
@@ -90,6 +90,7 @@ Tudo que altera resultados fica em `src/ic_data_models/config.py`:
 | `N_PONTOS_UNIVERSO` | 101 | Pontos dos universos em [0, 1] |
 | `NORMALIZAR_COSCOREAV` | `True` | coScoreAv normalizado: (z − z(0; 1)) / (z(1; 1) − z(0; 1)), com (accuracyLevel, confidenceScore) |
 | `NORMALIZAR_LIMIARSCORE` | `True` | limiarScore normalizado: (z − z(0, 0)) / (z(1, 1) − z(0, 0)), com (IC, coScoreMedio) |
+| `CDF_LEGADO` | `False` | `True` usa o `getCDF` antigo (4σ² no expoente): reprodução exata do Relatório 5.13 (tag `relatorio-5.13`) e dos CDFs do Apêndice A da dissertação |
 | `MODO_LEGADO_LIMIARES` | `False` | `True` reproduz os limiares do código antigo (arredondamento e fronteiras `<=`) |
 | `VALORES_RS`, `RS_REFERENCIA` | {1; 1,25; 1,5; 2; 2,5; 3}, 1,5 | Parâmetro R<sub>s</sub> do IC V4 |
 | `VALORES_H`, `H_REFERENCIA` | {5, 10, 20, 50}, 10 | Meia-vida da MME |
@@ -135,7 +136,10 @@ idênticos byte a byte (`tests/test_reprodutibilidade.py`).
   −2 se CDF ≤ limDownEx; −1 se limDownEx < CDF ≤ limDown; 0 se limDown < CDF < limUp;
   1 se limUp ≤ CDF < limUpEx; 2 se CDF ≥ limUpEx. Com limiarScore = 1 (limDown = limUp = 0,5),
   CDF = 0,5 é inconclusivo. limiarScore e coScoreAv normalizados são cortados em [0, 1].
-- **CDF:** `getCDF` do Enhanced ProBlock, sem alterações.
+- **CDF:** ProBit do Enhanced ProBlock (Eq. 2-8 da dissertação), com μ e σ (populacional) dos weightedVotes:
+  β_i = 1/(σ√(2π)) · exp(−(x_i − μ)²/(2σ²)), βX = Σ β_i·x_i, CDF = Φ(βX). O código antigo usava 4σ² no
+  denominador do expoente; o erro foi corrigido (ver `docs/correcao_cdf.md`) e a versão antiga
+  continua disponível com `CDF_LEGADO = True`.
 
 ## Simulações
 
@@ -179,8 +183,12 @@ idênticos byte a byte (`tests/test_reprodutibilidade.py`).
   resposta correta. A simulação mede **conclusividade, não acerto**.
 
 ### E3 — Verificação das simulações do Enhanced ProBlock
-- **Objetivo:** recalcular o CDF das simulações nº 1, 6 e 9 e as conclusões para os 4 limiares
-  fixos do Enhanced (3 rótulos: limDownEx = limDown e limUpEx = limUp).
+- **Objetivo:** comparar o CDF corrigido com os valores publicados no Apêndice A da dissertação
+  do Enhanced (iterações nº 1, 6 e 9: 0,0021; 0,2156; 0,6836), gerados com a implementação antiga.
+  Para cada iteração: CDF publicado, CDF da implementação antiga (deve coincidir com o publicado),
+  CDF corrigido, diferença, e as conclusões nos 4 limiares fixos do Enhanced (3 rótulos:
+  limDownEx = limDown e limUpEx = limUp) com o CDF publicado e com o corrigido.
+- **Saídas:** `resultados/dados/e3/resultados.csv`; tabelas `e3_cdf` e `e3_enhanced`.
 - **Determinística.**
 
 ### Fluxo completo com limiares dinâmicos (votação dinâmica)

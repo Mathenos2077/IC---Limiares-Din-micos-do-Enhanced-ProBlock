@@ -49,6 +49,16 @@ NORMALIZAR_COSCOREAV = True
 NORMALIZAR_LIMIARSCORE = True
 
 # ==============================================================================
+# CDF (ProBit do Enhanced ProBlock)
+# ==============================================================================
+# False (PADRÃO): fórmula correta (Eq. 2-8 da dissertação do Enhanced ProBlock),
+#   β_i = 1/(σ√(2π)) · exp(−(x_i − μ)² / (2σ²)),  βX = Σ β_i·x_i,  CDF = Φ(βX).
+# True: usa 4σ² no denominador do expoente, como no código antigo do Enhanced.
+#   Reproduz exatamente os resultados do Relatório 5.13 (tag relatorio-5.13) e
+#   os CDFs publicados no Apêndice A da dissertação (0,0021; 0,2156; 0,6836).
+CDF_LEGADO = False
+
+# ==============================================================================
 # Limiares e conclusão
 # ==============================================================================
 # False (PADRÃO): convenção do Enhanced ProBlock (consenso se CDF <= limDown ou

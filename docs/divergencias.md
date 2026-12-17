@@ -16,7 +16,7 @@ Registro das diferenças encontradas na reorganização (branch `reorganizacao-s
 | 1.7 | Nomes `v4_IC_aaa_bbb` | (a, b) arredondados a 2 casas | (a, b) = (1 − P_s, 1 + P_s) | `080_120` = R<sub>s</sub> 1,5 e `050_150` = R<sub>s</sub> 3 são exatos; `066_133` (b/a ≈ 2,015) e `057_143` (b/a ≈ 2,509) são aproximações de R<sub>s</sub> = 2 e 2,5 e nem são simétricos em torno de 1 |
 | 1.8 | σ no gráfico do confidenceScore | `SIFC_graficos.py` usava σ = 0,2012 e rótulo "Muito Confiante" | σ = 0,2123; "Altamente Confiante" | Só afetava a figura; corrigido em `fp_confidenceScore` |
 | 1.9 | Nomenclatura | `assertLevel`, `coEscore`, atributo `coScoreMedio` do checador, `coScoreTotal` | accuracyLevel, coScoreAv, coScore, coScoreMedio | Atualizada em todo o código novo |
-| 1.10 | CDF | `getCDF` em `simulacao_cdf/utils.py` | Manter sem alterações | Copiado sem alterações para `modelo/cdf.py` (ver 4.2) |
+| 1.10 | CDF | `getCDF` em `simulacao_cdf/utils.py`, com 4σ² no denominador do expoente | Eq. 2-8 da dissertação do Enhanced ProBlock (já corrigida em artigo publicado pelo grupo): exp(−(x_i − μ)²/(2σ²)) | **Corrigido** em `modelo/cdf.py` (2σ²; só esse fator mudou). A versão antiga continua disponível com `config.CDF_LEGADO = True` (reproduz o Relatório 5.13, tag `relatorio-5.13`). Efeito nos resultados: `docs/correcao_cdf.md` (ver 4.2) |
 
 ## 2. Limiares e função de conclusão
 
@@ -60,10 +60,10 @@ Fonte: `resultados/dados/e2/padrao_vs_legado.csv`.
 
 | # | Item | Observação |
 |---|---|---|
-| 4.1 | Numeração das simulações | A especificação listava os vetores na ordem 1, 9, 6. Numeração correta (relatório e planilha do Enhanced, `sim_Enhanced_1.PNG`): nº 1 = [−96, −44, −66, −42, −10] (CDF 0,0021); nº 6 = [26, −28, −52, −11, 0] (CDF 0,2156); nº 9 = [−26, 68, 24, 32, −40] (CDF 0,6836). Corrigido no E3. |
-| 4.2 | CDF antigo | As capturas `sim6_enhanced.PNG`, `sim7_enhanced.PNG` e `sim8_enhanced.PNG` mostram CDF = 0,6635 para [−26, 68, 24, 32, −40]; o `getCDF` atual dá 0,6836 (que bate com a especificação e com o 0,68 da planilha do Enhanced). Indica que o cálculo do CDF mudou em algum momento; não foi investigado (fora do escopo). |
+| 4.1 | Numeração das iterações | A especificação listava os vetores na ordem 1, 9, 6. Numeração correta (Apêndice A, relatório e planilha do Enhanced, `sim_Enhanced_1.PNG`): nº 1 = [−96, −44, −66, −42, −10] (CDF 0,0021); nº 6 = [26, −28, −52, −11, 0] (CDF 0,2156); nº 9 = [−26, 68, 24, 32, −40] (CDF 0,6836). Corrigido no E3. |
+| 4.2 | CDF antigo | As capturas `sim6_enhanced.PNG`, `sim7_enhanced.PNG` e `sim8_enhanced.PNG` mostram CDF = 0,6635 para [−26, 68, 24, 32, −40], enquanto o Apêndice A da dissertação e a planilha do Enhanced trazem 0,6836 (0,68). **Resolvido:** 0,6836 vem do `getCDF` antigo, com 4σ² no expoente; com a fórmula correta (Eq. 2-8, 2σ²) o CDF é 0,663455, que bate com as capturas. Iterações nº 1, 6 e 9: publicado 0,0021 / 0,2156 / 0,6836; corrigido 0,007958 / 0,254828 / 0,663455. As conclusões nos Limiares 0–3 não mudam. O E3 agora compara as duas versões (ver 1.10 e `docs/correcao_cdf.md`). |
 | 4.3 | Fronteiras do Enhanced | A dissertação do Enhanced define os limiares com desigualdades não estritas (CDF ≤ 0,10 ou CDF ≥ 0,90); a regra de 3 rótulos usada no E3 agora segue essa convenção (CDF ≤ ls/2 é inverídico; CDF ≥ 1 − ls/2 é verídico). Para os 3 CDFs verificados não há empate, então o resultado não mudou. |
-| 4.4 | "Fora de todos os limiares" | Na planilha do Enhanced, a simulação nº 9, [−26, 68, 24, 32, −40] (CDF 0,68), está "fora de todos os limiares" (1 a 3). No E3 ela só é conclusiva no Limiar 0 (criado depois), o que é consistente. |
+| 4.4 | "Fora de todos os limiares" | Na planilha do Enhanced, a iteração nº 9, [−26, 68, 24, 32, −40] (CDF 0,68), está "fora de todos os limiares" (1 a 3). No E3 ela só é conclusiva no Limiar 0 (criado depois), o que é consistente; com o CDF corrigido (0,6635) o resultado é o mesmo. |
 
 ## 5. Simulação aleatória (E2)
 

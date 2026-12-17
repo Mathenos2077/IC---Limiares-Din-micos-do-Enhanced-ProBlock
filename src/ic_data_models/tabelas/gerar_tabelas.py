@@ -192,16 +192,43 @@ def tab_e2(dd, ds):
 
 # ---------------------------------------------------------------------------- E3
 def tab_e3(dd, ds):
+    """CDF publicado no Apêndice A × implementação antiga × corrigido, e as conclusões nos Limiares 0–3."""
     r = ler_csv("e3", "resultados", dd)
     nomes = list(config.LIMIARES_ENHANCED)
-    linhas = []
+
+    def wv_tex(x):
+        return "[" + ", ".join(num(int(v), 0) for v in x.weightedVotes.split()) + "]"
+
+    # ---- CDFs
+    linhas = [[str(x.iteracao), wv_tex(x), num(x.cdf_publicado, 4), num(x.cdf_antigo, 6), num(x.cdf_corrigido, 6),
+               num(x.diferenca, 6)] for x in r.itertuples()]
+    cab = ["Iteração", "weightedVotes", "CDF publicado", "CDF antigo ($4\\sigma^2$)", "CDF corrigido ($2\\sigma^2$)",
+           "Diferença"]
+    notas = ["CDF publicado: Apêndice A da dissertação do Enhanced ProBlock (implementação antiga). "
+             "Diferença = CDF corrigido − CDF publicado."]
+    saidas = [salvar(r[["iteracao", "weightedVotes", "cdf_publicado", "cdf_antigo", "cdf_antigo_confere_publicado",
+                        "cdf_corrigido", "diferenca"]],
+                     tabular(linhas, cab, "llrrrr", notas), "e3_cdf", ds)]
+
+    # ---- conclusões (uma linha por iteração e versão do CDF)
+    linhas, bruto = [], []
     for x in r.itertuples():
-        wv = ", ".join(num(int(v), 0) for v in x.weightedVotes.split())
-        linhas.append([str(x.simulacao), f"[{wv}]", num(x.cdf, 4)]
-                      + [getattr(x, f"rotulo_{n.replace(' ', '_')}") for n in nomes] + [x.limiar_mais_restritivo])
-    cab = ["Sim.", "weightedVotes", "CDF"] + \
+        for i, (versao, rot) in enumerate((("publicado", "Publicado"), ("corrigido", "Corrigido"))):
+            cdf = getattr(x, f"cdf_{versao}")
+            rotulos = [getattr(x, f"rotulo_{versao}_{n.replace(' ', '_')}") for n in nomes]
+            mr = getattr(x, f"limiar_mais_restritivo_{versao}")
+            linhas.append([str(x.iteracao) if i == 0 else "", rot, num(cdf, 4)] + rotulos + [mr])
+            bruto.append([x.iteracao, versao, cdf] + rotulos + [mr])
+    cab = ["Iteração", "CDF", "Valor"] + \
           [f"{n} (ls = {num(config.LIMIARES_ENHANCED[n], 1)})" for n in nomes] + ["Limiar mais restritivo"]
-    return salvar(r, tabular(linhas, cab, "llr" + "c" * len(nomes) + "l"), "e3_enhanced", ds)
+    b = pd.DataFrame(bruto, columns=["iteracao", "versao_cdf", "cdf"] + [_col_lim(n) for n in nomes]
+                     + ["limiar_mais_restritivo"])
+    saidas.append(salvar(b, tabular(linhas, cab, "llr" + "c" * len(nomes) + "l"), "e3_enhanced", ds))
+    return saidas
+
+
+def _col_lim(nome):
+    return nome.replace(" ", "_")
 
 
 # ---------------------------------------------------------------------------- Fluxo completo (LD)
@@ -244,7 +271,7 @@ def gerar(dir_dados=None, dir_saida=None):
     a += tab_siflc(dir_dados, dir_saida)
     a += tab_e1(dir_dados, dir_saida)
     a += tab_e2(dir_dados, dir_saida)
-    a.append(tab_e3(dir_dados, dir_saida))
+    a += tab_e3(dir_dados, dir_saida)
     a.append(tab_fluxo(dir_dados, dir_saida))
     return a
 
