@@ -217,34 +217,34 @@
   "resumo": {
     "medias_entre_repeticoes": {
       "v4_Rs1.5": {
-        "taxa_conclusao_primeira_verificacao": 0.44187000000000004,
-        "taxa_conclusao_grupo_inicial": 0.56423,
-        "taxa_esgotamento": 6.000000000000001e-05,
-        "n_checadores_media": 7.6599699999999995
+        "taxa_conclusao_primeira_verificacao": 0.40468000000000004,
+        "taxa_conclusao_grupo_inicial": 0.52788,
+        "taxa_esgotamento": 0.00026,
+        "n_checadores_media": 8.50503
       },
       "fixo_04_06": {
-        "taxa_conclusao_primeira_verificacao": 0.76601,
-        "taxa_conclusao_grupo_inicial": 0.92814,
+        "taxa_conclusao_primeira_verificacao": 0.7455,
+        "taxa_conclusao_grupo_inicial": 0.91885,
         "taxa_esgotamento": 0.0,
-        "n_checadores_media": 4.33643
+        "n_checadores_media": 4.37735
       },
       "fixo_03_07": {
-        "taxa_conclusao_primeira_verificacao": 0.5473600000000001,
-        "taxa_conclusao_grupo_inicial": 0.70058,
+        "taxa_conclusao_primeira_verificacao": 0.49781,
+        "taxa_conclusao_grupo_inicial": 0.64654,
         "taxa_esgotamento": 0.0,
-        "n_checadores_media": 5.37146
+        "n_checadores_media": 5.78263
       },
       "fixo_02_08": {
-        "taxa_conclusao_primeira_verificacao": 0.36442,
-        "taxa_conclusao_grupo_inicial": 0.48979999999999996,
+        "taxa_conclusao_primeira_verificacao": 0.32847,
+        "taxa_conclusao_grupo_inicial": 0.44243,
         "taxa_esgotamento": 0.0,
-        "n_checadores_media": 7.61374
+        "n_checadores_media": 8.49292
       },
       "fixo_01_09": {
-        "taxa_conclusao_primeira_verificacao": 0.17957,
-        "taxa_conclusao_grupo_inicial": 0.26711,
-        "taxa_esgotamento": 0.00025,
-        "n_checadores_media": 13.29947
+        "taxa_conclusao_primeira_verificacao": 0.16016,
+        "taxa_conclusao_grupo_inicial": 0.23586999999999997,
+        "taxa_esgotamento": 0.0009,
+        "n_checadores_media": 15.49287
       }
     }
   },

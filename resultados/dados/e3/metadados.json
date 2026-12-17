@@ -2,7 +2,7 @@
   "simulacao": "e3",
   "seed": "não usa números aleatórios",
   "parametros": {
-    "simulacoes": {
+    "iteracoes": {
       "1": [
         -96,
         -44,
@@ -25,13 +25,20 @@
         -40
       ]
     },
+    "cdf_publicado": {
+      "1": 0.0021,
+      "6": 0.2156,
+      "9": 0.6836
+    },
     "limiares": {
       "Limiar 0": 0.8,
       "Limiar 1": 0.6,
       "Limiar 2": 0.4,
       "Limiar 3": 0.2
     },
-    "regra": "-2 se CDF < ls/2; 0 se ls/2 <= CDF <= 1 - ls/2; 2 se CDF > 1 - ls/2"
+    "cdf_antigo": "getCDF com 4σ² no denominador (config.CDF_LEGADO = True)",
+    "cdf_corrigido": "getCDF com 2σ² (Eq. 2-8 da dissertação)",
+    "regra": "-2 se CDF <= ls/2; 0 se ls/2 < CDF < 1 - ls/2; 2 se CDF >= 1 - ls/2"
   },
   "modelo": {
     "METODO_CENTROIDE": "skfuzzy",
@@ -40,7 +47,10 @@
     "NORMALIZAR_LIMIARSCORE": true,
     "COSCORE_INICIAL": 0.5
   },
-  "resumo": {},
+  "resumo": {
+    "cdf_antigo_confere_publicado": "3/3",
+    "iteracoes_com_conclusao_diferente": 0
+  },
   "ambiente": {
     "python": "3.14.7",
     "numpy": "2.5.2",
