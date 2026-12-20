@@ -231,42 +231,75 @@ def test_coScoreMedio():
 
 
 # ----------------------------------------------------------------------------
-# CDF (inalterado)
+# CDF (Eq. 2-8 da dissertação do Enhanced ProBlock, 2σ²)
 # ----------------------------------------------------------------------------
-@pytest.mark.parametrize("wv, esperado", [
-    ([-96, -44, -66, -42, -10], 0.0021),
-    ([-26, 68, 24, 32, -40], 0.6836),
-    ([26, -28, -52, -11, 0], 0.2156),
-])
-def test_cdf(wv, esperado):
-    assert cdf.getCDF(wv) == pytest.approx(esperado, abs=5e-5)
+# Iterações nº 1, 6 e 9 do Apêndice A: CDF corrigido e CDF da implementação antiga
+# (4σ², config.CDF_LEGADO = True), que é o publicado no Apêndice A e no Relatório 5.13.
+CASOS_CDF = [
+    ([-96, -44, -66, -42, -10], 0.007958, 0.002129),
+    ([26, -28, -52, -11, 0], 0.254828, 0.215630),
+    ([-26, 68, 24, 32, -40], 0.663455, 0.683599),
+]
+
+
+@pytest.mark.parametrize("wv, esperado, _", CASOS_CDF)
+def test_cdf(wv, esperado, _):
+    assert config.CDF_LEGADO is False
+    assert cdf.getCDF(wv) == pytest.approx(esperado, abs=1e-6)
+
+
+@pytest.mark.parametrize("wv, _, esperado", CASOS_CDF)
+def test_cdf_legado(wv, _, esperado, monkeypatch):
+    monkeypatch.setattr(config, "CDF_LEGADO", True)
+    assert cdf.getCDF(wv) == pytest.approx(esperado, abs=1e-6)
+    monkeypatch.setattr(config, "CDF_LEGADO", False)
+    assert cdf.getCDF(wv, legado=True) == pytest.approx(esperado, abs=1e-6)
 
 
 def test_cdf_desvio_zero():
-    assert cdf.getCDF([-3, -3]) == 0
-    assert cdf.getCDF([3, 3]) == 1
-    assert cdf.getCDF([0, 0]) == 0.5
+    for leg in (False, True):
+        assert cdf.getCDF([-3, -3], legado=leg) == 0
+        assert cdf.getCDF([3, 3], legado=leg) == 1
+        assert cdf.getCDF([0, 0], legado=leg) == 0.5
 
 
 # ----------------------------------------------------------------------------
-# E3 — numeração das simulações do Enhanced (relatório e planilha)
+# E3 — iterações do Apêndice A da dissertação do Enhanced
 # ----------------------------------------------------------------------------
-@pytest.mark.parametrize("sim, wv, esperado", [
+@pytest.mark.parametrize("it, wv, publicado", [
     (1, [-96, -44, -66, -42, -10], 0.0021),
     (6, [26, -28, -52, -11, 0], 0.2156),
     (9, [-26, 68, 24, 32, -40], 0.6836),
 ])
-def test_e3_numeracao_e_cdf(sim, wv, esperado):
+def test_e3_numeracao_e_cdf_publicado(it, wv, publicado):
     from ic_data_models.simulacoes import e3_verificacao_enhanced as e3
-    assert e3.SIMULACOES[sim] == wv
-    assert e3.CDF_REFERENCIA[sim] == esperado
-    assert cdf.getCDF(e3.SIMULACOES[sim]) == pytest.approx(esperado, abs=5e-5)
+    assert e3.ITERACOES[it] == wv
+    assert e3.CDF_PUBLICADO[it] == publicado
+    # o publicado foi gerado com a implementação antiga
+    assert round(float(cdf.getCDF(wv, legado=True)), 4) == publicado
 
 
-def test_e3_conclusoes():
+@pytest.mark.parametrize("legado", [False, True])
+def test_e3_conclusoes(legado):
     from ic_data_models.simulacoes import e3_verificacao_enhanced as e3
-    # nº 9 (CDF 0,68): conclusiva só no Limiar 0; nº 6 (CDF 0,22): até o Limiar 1
-    c9 = [limiares.concluir_enhanced(cdf.getCDF(e3.SIMULACOES[9]), ls) for ls in (0.8, 0.6, 0.4, 0.2)]
-    c6 = [limiares.concluir_enhanced(cdf.getCDF(e3.SIMULACOES[6]), ls) for ls in (0.8, 0.6, 0.4, 0.2)]
-    assert c9 == [2, 0, 0, 0]
-    assert c6 == [-2, -2, 0, 0]
+    # nº 9 (CDF 0,66 corrigido / 0,68 publicado): conclusiva só no Limiar 0;
+    # nº 6 (0,25 / 0,22): até o Limiar 1; nº 1 (0,008 / 0,002): em todos.
+    # As conclusões não mudam com a correção do CDF.
+    def c(it):
+        return [limiares.concluir_enhanced(cdf.getCDF(e3.ITERACOES[it], legado=legado), ls)
+                for ls in (0.8, 0.6, 0.4, 0.2)]
+    assert c(9) == [2, 0, 0, 0]
+    assert c(6) == [-2, -2, 0, 0]
+    assert c(1) == [-2, -2, -2, -2]
+
+
+def test_e3_executar(tmp_path):
+    from ic_data_models.simulacoes import e3_verificacao_enhanced as e3
+    from ic_data_models.simulacoes._io import ler_csv
+    e3.executar(tmp_path)
+    r = ler_csv("e3", "resultados", tmp_path).set_index("iteracao")
+    assert r["cdf_antigo_confere_publicado"].all()
+    assert r.loc[1, "cdf_corrigido"] == pytest.approx(0.007958, abs=1e-6)
+    assert r.loc[9, "diferenca"] == pytest.approx(0.663455 - 0.6836, abs=1e-6)
+    assert not r["conclusao_mudou"].any()
+    assert list(r["limiar_mais_restritivo_corrigido"]) == ["Limiar 3", "Limiar 1", "Limiar 0"]

@@ -6,6 +6,9 @@ Fonte: ``dados_entrada/e1_checadores.csv`` (extraído do banco antigo por
 IC, limiarScore e conclusão para Rs ∈ ``config.VALORES_RS`` e para os modelos fixos,
 no modo padrão e no modo legado de limiares. Também registra a curva IC × Rs e
 confere a consistência entre banco, código e apresentação ("Índice de Convicção (V4)").
+O banco antigo e a apresentação foram gerados com o ``getCDF`` antigo (4σ²): as
+verificações de consistência e a comparação com as conclusões do banco usam o CDF
+antigo (``cdf_antigo``); os resultados (``resultados.csv``) usam o CDF corrigido.
 
 Determinística (não usa números aleatórios).
 
@@ -54,6 +57,8 @@ def avaliar_cenario(g):
     return {
         "weightedVotes": wv,
         "cdf": float(getCDF(wv)),
+        # implementação antiga (4σ²), com a qual o banco antigo e a apresentação foram gerados
+        "cdf_antigo": float(getCDF(wv, legado=True)),
         "coScoreMedio": float(mme.coScoreMedio(g["coScore"].to_numpy())),
         "newsVotes": g["newsVote"].to_numpy(),
         "subjectScores": g["subjectScore"].to_numpy(),
@@ -100,9 +105,10 @@ def executar(dir_base=None, dir_entradas=None):
                 (v == 2).sum() == a["votos_mais2"] and (v == -2).sum() == a["votos_menos2"]
                 and set(s[v == 2]) == {a["subjectScore_mais2"]} and set(s[v == -2]) == {a["subjectScore_menos2"]}),
             "weightedVote_max_dif_banco": float(np.max(np.abs(r["weightedVotes"] - g["weightedVote_banco"].to_numpy()))),
-            "cdf": r["cdf"], "cdf_banco": b["cdf_banco"], "cdf_apresentacao": a["cdf_apresentacao"],
-            "cdf_confere_banco": bool(round(r["cdf"], 4) == b["cdf_banco"]),
-            "cdf_confere_apresentacao": bool(round(r["cdf"], 2) == a["cdf_apresentacao"]),
+            "cdf": r["cdf"], "cdf_antigo": r["cdf_antigo"], "cdf_banco": b["cdf_banco"],
+            "cdf_apresentacao": a["cdf_apresentacao"],
+            "cdf_antigo_confere_banco": bool(round(r["cdf_antigo"], 4) == b["cdf_banco"]),
+            "cdf_antigo_confere_apresentacao": bool(round(r["cdf_antigo"], 2) == a["cdf_apresentacao"]),
             "IC_Rs1": mic.calcular_ic(v, s, Rs=1), "IC_banco": b["IC_banco"],
             "IC_Rs1_confere_banco": bool(round(mic.calcular_ic(v, s, Rs=1), 4) == b["IC_banco"]),
             "coScoreMedio": r["coScoreMedio"], "coScoreMedio_banco": b["coScoreMedio_banco"],
@@ -110,6 +116,7 @@ def executar(dir_base=None, dir_entradas=None):
         })
 
         # ---- comparação com as conclusões gravadas no banco ------------------
+        # (com o CDF antigo, que é o que o banco usou; isola o efeito dos limiares)
         for row in interp_banco[interp_banco["cenario"] == cen].itertuples():
             Rs = _Rs_do_nome_antigo(row.modelo_banco)
             if Rs is not None:
@@ -126,9 +133,9 @@ def executar(dir_base=None, dir_entradas=None):
                 "limiarScore_dif": ls_novo - row.limiarScore_banco,
                 "conclusao_banco": row.conclusao_banco,
                 "conclusao_recalculada_legado": limiares.ROTULOS_CONCLUSAO[
-                    limiares.concluir(r["cdf"], ls_novo, legado=True, arredondamento_ls=arr)],
+                    limiares.concluir(r["cdf_antigo"], ls_novo, legado=True, arredondamento_ls=arr)],
                 "conclusao_recalculada_padrao": limiares.ROTULOS_CONCLUSAO[
-                    limiares.concluir(r["cdf"], ls_novo, legado=False)],
+                    limiares.concluir(r["cdf_antigo"], ls_novo, legado=False)],
             })
 
     res = pd.DataFrame(linhas)
